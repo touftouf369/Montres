@@ -1,0 +1,69 @@
+// Test de bout en bout (MONTRES_TEST=1) : fausses pages Vinted et Leboncoin servies localement.
+const { session, protocol } = require('electron');
+const fs = require('fs'), path = require('path');
+const OUT = process.env.MONTRES_TEST_OUT || '/tmp';
+const JPG = fs.readFileSync(path.join(__dirname, '..', 'site', 'img', 'orient-tac00009n0-1.jpg'));
+function vinted(q) {
+  if (!/orient/i.test(q || '')) { const b = (q || '').split(' ')[0]; const cap = b[0].toUpperCase() + b.slice(1);
+    return `<!doctype html><html><body>` + [1, 2, 3].map(i => `<div data-testid="grid-item"><img src="https://images1.vinted.net/t/${b}${i}.jpg"><a href="/items/${b.length * 1000 + i}-x" title="Montre ${cap} automatique cadran ${i === 1 ? 'vert' : 'noir'}, marque: ${cap}, état: Très bon état, ${60 + i * 40},00 €"></a></div>`).join('') + '</body></html>'; }
+  const items = [
+    [101, 'Montre Orient Bambino automatique crème', 'Orient', 'Très bon état', '120,00'],
+    [102, 'Orient Bambino V2 bleu', 'Orient', 'Bon état', '95,00'],
+    [103, 'Montre Orient quartz dame', 'Orient', 'Neuf', '40,00'],
+    [104, 'Orient Bambino 40mm', 'Orient', 'Satisfaisant', '260,00']
+  ];
+  return `<!doctype html><html><head><title>${q} | Vinted</title></head><body><div class="feed-grid">` + items.map(([id, t, m, e, p]) =>
+    `<div class="feed-grid__item" data-testid="grid-item"><div class="new-item-box__container"><img src="https://images1.vinted.net/t/${id}.jpg"><a class="new-item-box__overlay" href="/items/${id}-montre?referrer=catalog" title="${t}, marque: ${m}, état: ${e}, ${p} €, ${p} € inclut la Protection acheteurs"></a><p data-testid="product-item-id-${id}--price-text">${p} €</p></div></div>`).join('') + '</div></body></html>';
+}
+function lbc() {
+  const ads = [
+    { list_id: 2900000001, subject: 'Montre Orient Bambino automatique', price: [110], url: 'https://www.leboncoin.fr/ad/montres_bijoux/2900000001', images: { urls: ['https://img.leboncoin.fr/a.jpg'] }, attributes: [{ key: 'condition', value_label: 'Très bon état' }] },
+    { list_id: 2900000002, subject: 'Orient bambino HS pour pieces', price: [30], url: 'https://www.leboncoin.fr/ad/montres_bijoux/2900000002', images: { urls: [] } }
+  ];
+  return `<!doctype html><html><head><title>Leboncoin</title></head><body><div>Annonces</div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { searchData: { ads } } } })}</script></body></html>`;
+}
+module.exports = (app, get) => {
+  const s = session.fromPartition('persist:marches');
+  s.protocol.handle('https', req => {
+    const u = new URL(req.url);
+    if (/\.(jpg|png|webp)$/.test(u.pathname)) return new Response(JPG, { headers: { 'content-type': 'image/jpeg' } });
+    if (u.hostname.endsWith('vinted.fr')) return new Response(u.pathname.startsWith('/catalog') ? vinted(u.searchParams.get('search_text')) : '<h1>Annonce Vinted</h1>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    if (u.hostname.endsWith('leboncoin.fr')) return new Response(u.pathname.startsWith('/recherche') ? lbc() : '<h1>Annonce LBC</h1>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    return new Response('', { status: 404 });
+  });
+  const snap = async (wc, nom) => { const im = await wc.capturePage(); fs.writeFileSync(path.join(OUT, nom), im.toPNG()); };
+  const log = (...a) => console.log('[test]', ...a);
+  const errs = [];
+  setTimeout(async () => {
+    const { win, vues, store } = get();
+    vues.comparateur.webContents.on('console-message', e => { if (e.level === 'error') errs.push(e.message); });
+    const cw = vues.comparateur.webContents;
+    await new Promise(r => setTimeout(r, 2500));
+    await cw.executeJavaScript("location.hash='m-orient-tac00009n0'");
+    await new Promise(r => setTimeout(r, 14000));
+    const st = get().store;
+    log('requêtes', Object.keys(st.queries), 'annonces', Object.keys(st.items));
+    const ann = await cw.executeJavaScript("(document.getElementById('ann')||{}).innerText||'absent'");
+    log('bloc annonces :', ann.replace(/\n+/g, ' | ').slice(0, 500));
+    await cw.executeJavaScript("document.getElementById('ann').scrollIntoView()");
+    await new Promise(r => setTimeout(r, 800));
+    await snap(win.webContents.isDestroyed() ? cw : cw, 'app-fiche.png');
+    // Recherche d'une marque absente du catalogue
+    await cw.executeJavaScript("location.hash='';");
+    await new Promise(r => setTimeout(r, 800));
+    await cw.executeJavaScript("{const q=document.getElementById('q');q.value='Charlie Paris';q.dispatchEvent(new Event('input',{bubbles:true}));}");
+    await new Promise(r => setTimeout(r, 22000));
+    log('grille marque :', (await cw.executeJavaScript("document.getElementById('grid').innerText")).replace(/\n+/g, ' | ').slice(0, 400));
+    await cw.executeJavaScript("document.getElementById('grid').scrollIntoView()");
+    await snap(cw, 'app-marque.png');
+    await cw.executeJavaScript("{const q=document.getElementById('q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-refresh]').click()}");
+    await new Promise(r => setTimeout(r, 30000));
+    log('découvertes :', (await cw.executeJavaScript("document.getElementById('disc').innerText")).replace(/\n+/g, ' | ').slice(0, 400));
+    await cw.executeJavaScript("document.getElementById('disc').scrollIntoView()");
+    await snap(cw, 'app-decouvertes.png');
+    get().montrer('vinted'); await new Promise(r => setTimeout(r, 800));
+    const shot = await win.webContents.capturePage(); fs.writeFileSync(path.join(OUT, 'app-barre.png'), shot.toPNG());
+    log('erreurs', errs);
+    app.quit();
+  }, 500);
+};

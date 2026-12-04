@@ -1,0 +1,75 @@
+// Règles partagées : adresses de recherche, lecture des paramètres, tri des annonces.
+const SITES = {
+  vinted: { nom: 'Vinted', hote: 'www.vinted.fr', accueil: 'https://www.vinted.fr/' },
+  lbc: { nom: 'Leboncoin', hote: 'www.leboncoin.fr', accueil: 'https://www.leboncoin.fr/' }
+};
+
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function urlRecherche(site, q, max) {
+  const m = Math.max(10, Math.round(Number(max) || 200));
+  if (site === 'vinted') {
+    return 'https://www.vinted.fr/catalog?' + new URLSearchParams({ search_text: q, price_to: String(m), currency: 'EUR', order: 'newest_first' });
+  }
+  if (site === 'lbc') {
+    return 'https://www.leboncoin.fr/recherche?' + new URLSearchParams({ text: q, price: 'min-' + m, sort: 'time', order: 'desc' });
+  }
+  throw new Error('site inconnu');
+}
+
+// Retrouve la recherche affichée à partir de l'adresse de la page (aussi quand vous naviguez vous-même).
+function rechercheDeUrl(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith('vinted.fr') && u.pathname.startsWith('/catalog')) return { site: 'vinted', q: norm(u.searchParams.get('search_text')) };
+    if (u.hostname.endsWith('leboncoin.fr') && u.pathname.startsWith('/recherche')) return { site: 'lbc', q: norm(u.searchParams.get('text')) };
+  } catch (e) {}
+  return null;
+}
+
+function siteDeUrl(url) {
+  try {
+    const h = new URL(url).hostname;
+    if (h === 'vinted.fr' || h.endsWith('.vinted.fr')) return 'vinted';
+    if (h === 'leboncoin.fr' || h.endsWith('.leboncoin.fr')) return 'lbc';
+  } catch (e) {}
+  return null;
+}
+
+const EXCLU = ['quartz', 'solaire', 'solar', 'eco-drive', 'eco drive', 'connectee', 'smartwatch', 'montre connect', 'carree', 'square', 'rectang', 'tank ', 'tonneau',
+  'pour pieces', 'for parts', 'hors service', 'ne fonctionne pas', 'ne marche pas', 'en panne', 'bracelet seul', 'bracelet uniquement', 'boite seule', 'boite vide', 'replique', 'replica', 'copie', 'pile '];
+
+function garder(item, max) {
+  if (!item || !item.id || !item.t || !(item.p > 0)) return false;
+  if (max && item.p > max) return false;
+  const t = norm(item.t) + ' ';
+  return !EXCLU.some(m => t.includes(m));
+}
+
+// Fusionne une lecture dans la mémoire : première vue, ancien prix, dernière vue.
+function fusionner(store, site, q, items, quand) {
+  store.queries = store.queries || {};
+  store.items = store.items || {};
+  const rq = store.queries[q] || (store.queries[q] = { ids: [], lu: {}, premier: {} });
+  const premiereLecture = !rq.premier[site];
+  if (premiereLecture) rq.premier[site] = quand;
+  let nouveaux = 0, baisses = 0;
+  for (const it of items) {
+    const old = store.items[it.id];
+    if (!old) {
+      store.items[it.id] = { ...it, site, first: quand, last: quand, prev: null, n: !premiereLecture };
+      nouveaux += premiereLecture ? 0 : 1;
+    } else {
+      const prev = it.p < old.p ? old.p : old.prev;
+      if (it.p < old.p) baisses++;
+      store.items[it.id] = { ...old, ...it, site, last: quand, prev, n: old.n && (Date.parse(quand) - Date.parse(old.first) < 3 * 864e5) };
+    }
+    if (!rq.ids.includes(it.id)) rq.ids.push(it.id);
+  }
+  rq.lu[site] = quand;
+  return { nouveaux, baisses };
+}
+
+module.exports = { SITES, norm, urlRecherche, rechercheDeUrl, siteDeUrl, garder, fusionner, EXCLU };

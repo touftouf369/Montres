@@ -1,0 +1,6 @@
+{
+  "version": "1.0.3",
+  "electron": "45.6.1",
+  "sha256": "b2761b269c9ddfc2251d54bd9a7e9122b041a8c5b713e593b7c92d017cd12388",
+  "notes": "Correction : l'appli vise le dépôt GitHub « Montres » pour les prix et les mises à jour."
+}

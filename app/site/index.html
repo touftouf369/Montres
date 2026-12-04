@@ -1,0 +1,2154 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Montres mécaniques à 200 €</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a buyer's guide for a hobby
+   IDEA a watch dealer's tray that learns your taste: tagged pieces, a price ticket with its history
+   PICTURE the photo grid; the detail view's large gallery and an idealo-style price curve
+   COLOUR white ground, near-black ink, seconds-hand red accent, steel greys
+   TYPE Barlow Condensed (dial numerals feel) + Barlow
+   LAYOUT nav + "pour vous" row + filters + grid; detail = gallery left, ticket/chart/specs right, similar below */
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#141517,#eceef0);--mute:light-dark(#5d6168,#a3a8af);--line:light-dark(#e3e5e8,#2b2e32);--card:light-dark(#f4f5f6,#1b1d1f);--red:light-dark(#d4231b,#ff5a4f);--green:light-dark(#1d7a45,#4cc282);--chip:light-dark(#ebedef,#26292c);--photo:#ffffff}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(18px,2.6vw,34px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1340px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px);font-weight:700}
+h2{font-size:30px;font-weight:600}
+h3{font-size:21px;font-weight:600}
+a{color:inherit}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:14px}
+nav.top .tabs{display:flex;gap:6px}
+nav.top a{text-decoration:none;font:600 16px Barlow,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center;gap:6px}
+nav.top a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:13px;background:var(--red);color:#fff;border-radius:999px;padding:0 7px;line-height:20px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.taste{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{font:500 15px Barlow,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed=true],.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:hover,.btn:hover{border-color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px;min-height:44px;background:var(--bg)}
+.search:focus-within{border-color:var(--ink)}
+.search svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;flex:none}
+.search input{flex:1;border:0;background:none;color:var(--ink);font:500 16px Barlow,sans-serif;outline:none;min-height:40px}
+.search button{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;width:34px;height:34px}
+.empty{grid-column:1/-1}
+.lst{text-decoration:none;color:inherit}
+.lst h3{font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.lrow .price b{font-size:21px}
+.pending{display:flex;gap:10px;align-items:center}
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.range{display:flex;align-items:center;gap:10px;font-size:15px}
+.range output{font:700 20px "Barlow Condensed",sans-serif;min-width:4.2em}
+input[type=range]{accent-color:var(--red);width:150px}
+select{font:500 15px Barlow,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;border:1px solid transparent;transition:border-color .15s;position:relative}
+.card:hover,.card:focus-visible{border-color:var(--ink);outline:none}
+.ph{background:var(--photo);aspect-ratio:1/1;position:relative}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.acts{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:1}
+.ic{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.ic:hover{border-color:var(--ink)}
+.ic[aria-pressed=true].like{background:var(--red);border-color:var(--red);color:#fff}
+.ic[aria-pressed=true].like svg{fill:#fff}
+.ic[aria-pressed=true].eye{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.vis{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:1}
+.vb{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 4px;font-size:12px;font-weight:600;line-height:20px}
+.vb svg{width:18px;height:18px;fill:none;stroke:var(--red);stroke-width:1.8}
+.ic[aria-pressed=true].no{background:var(--mute);border-color:var(--mute);color:var(--bg)}
+.thumbs{display:flex;gap:6px;padding:8px 10px 0}
+.sws{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:50%;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 1px var(--mute);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.sw:hover{box-shadow:0 0 0 2px var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:12px 0}
+.col{background:var(--card);border:2px solid transparent;border-radius:12px;padding:6px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:4px}
+.col:hover{border-color:var(--mute)}
+.col.on{border-color:var(--red)}
+.col img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:8px;display:block}
+.col b{font-size:14px;font-weight:600;line-height:1.2;display:flex;gap:6px;align-items:center}
+.col b i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--mute);flex:none}
+.col span{font-size:13px;color:var(--mute)}
+.thumbs img{width:42px;height:42px;object-fit:cover;border-radius:6px;background:#fff;border:2px solid transparent;cursor:pointer}
+.thumbs img.on{border-color:var(--red)}
+.body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.brand{font-size:13px;color:var(--mute)}
+.why{font-size:13px;color:var(--red);font-weight:600}
+.price{display:flex;gap:10px;align-items:baseline;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.price b{font:700 25px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.price span{font-size:13px;color:var(--mute);white-space:nowrap}
+.up{color:var(--red)!important}.down{color:var(--green)!important}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:13px;background:var(--chip);border-radius:6px;padding:2px 8px}
+.chip.red{background:var(--red);color:#fff}
+.nope{font-size:13px;color:var(--mute);background:none;border:0;padding:4px 0;cursor:pointer;text-align:left;width:max-content;min-height:32px}
+.nope:hover{color:var(--ink)}
+.empty{padding:28px;color:var(--mute);background:var(--card);border-radius:14px}
+.back{background:none;border:0;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer;padding:8px 0;min-height:44px}
+.back:hover{color:var(--red)}
+.det{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.gal{position:sticky;top:12px}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;background:var(--photo);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:0 0 100%;width:100%;aspect-ratio:1/1;object-fit:contain;scroll-snap-align:center}
+.galnav{display:flex;align-items:center;gap:10px;margin-top:10px}
+.galnav .thumbs{padding:0;flex:1;flex-wrap:wrap}
+.galnav .thumbs img{width:56px;height:56px}
+.arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.arrow:hover{border-color:var(--ink)}
+.counter{font-size:13px;color:var(--mute);white-space:nowrap}
+.verdict{border-left:4px solid var(--red);padding:2px 0 2px 14px;margin:12px 0;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pbox{background:var(--card);border-radius:12px;padding:12px 14px}
+.pbox b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.pbox span{font-size:13px;color:var(--mute)}
+.pbox s{color:var(--mute)}
+.hist{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.hist-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hist .seg button{min-height:34px;padding:4px 12px;font-size:14px}
+.fig{position:relative;height:200px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.hstats div{font-size:13px;color:var(--mute)}
+.hstats b{display:block;font:700 20px "Barlow Condensed",sans-serif;color:var(--ink)}
+.hnote{font-size:13px;color:var(--mute);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--mute)}
+.spec th{width:42%}
+.scroll{overflow-x:auto}
+.sim{margin-top:clamp(28px,4vw,52px);border-top:2px solid var(--ink);padding-top:18px}
+.sim p{color:var(--mute);margin:6px 0 16px}
+.wl img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;display:block}
+.wl td{white-space:nowrap}
+.wl td.nm{white-space:normal;min-width:150px}
+.wl a{text-decoration:none}
+.spark{width:90px;height:30px;display:block}
+.note{font-size:13px;color:var(--mute);margin-top:26px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:5;max-width:calc(100vw - 32px)}
+@media(max-width:820px){.det{grid-template-columns:1fr}.gal{position:static}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.thumbs{display:none}.galnav .thumbs{display:flex}.price b{font-size:21px}.body{padding:8px 10px 12px}h3{font-size:18px}.prices{grid-template-columns:1fr}input[type=range]{width:110px}.ic{width:36px;height:36px}.wl .hide-s{display:none}}
+</style>
+
+<div id="app"><div class="band"><h1>Montres mécaniques à 200 €</h1><p class="lede">Chargement du comparateur…</p></div></div>
+<script id="catalog" type="application/json">[
+ {
+  "id": "orient-tac00001b0",
+  "brand": "Orient",
+  "name": "Bambino Version 1",
+  "ref": "FAC00001B0",
+  "style": "habillée",
+  "color": "noir",
+  "case": "doré",
+  "num": "index",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 270.0,
+  "usdRef": 430.0,
+  "newE": 249,
+  "usedE": [
+   120,
+   155
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac00001b0",
+  "track": "shopify:www.orientwatchusa.com/tac00001b0",
+  "vis": "",
+  "model": "orient-tac00001b0",
+  "mname": "Bambino Version 1",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "orient-tac00009n0",
+  "brand": "Orient",
+  "name": "Bambino Version 2 crème",
+  "ref": "FAC00009N0",
+  "style": "habillée",
+  "color": "crème",
+  "case": "acier",
+  "num": "romains",
+  "comp": "sans",
+  "d": 40.5,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 255.0,
+  "usdRef": 405.0,
+  "newE": 236,
+  "usedE": [
+   115,
+   145
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac00009n0",
+  "track": "shopify:www.orientwatchusa.com/tac00009n0",
+  "vis": "",
+  "model": "orient-bambino-v2",
+  "mname": "Bambino Version 2",
+  "cname": "crème",
+  "hex": "#eee2c4"
+ },
+ {
+  "id": "orient-tac00008w0",
+  "brand": "Orient",
+  "name": "Bambino Version 2 blanc",
+  "ref": "FAC00008W0",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "romains",
+  "comp": "sans",
+  "d": 40.5,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 255.0,
+  "usdRef": 405.0,
+  "newE": 236,
+  "usedE": [
+   115,
+   145
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac00008w0",
+  "track": "shopify:www.orientwatchusa.com/tac00008w0",
+  "vis": "",
+  "model": "orient-bambino-v2",
+  "mname": "Bambino Version 2",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-tac0000dd0",
+  "brand": "Orient",
+  "name": "Bambino Version 3 bleu",
+  "ref": "FAC0000DD0",
+  "style": "habillée",
+  "color": "bleu",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 255.0,
+  "usdRef": 405.0,
+  "newE": 236,
+  "usedE": [
+   115,
+   145
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac0000dd0",
+  "track": "shopify:www.orientwatchusa.com/tac0000dd0",
+  "vis": "",
+  "model": "orient-bambino-v3",
+  "mname": "Bambino Version 3",
+  "cname": "bleu",
+  "hex": "#23407c"
+ },
+ {
+  "id": "orient-tac0000ca0",
+  "brand": "Orient",
+  "name": "Bambino Version 3 gris",
+  "ref": "FAC0000CA0",
+  "style": "habillée",
+  "color": "gris",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 255.0,
+  "usdRef": 405.0,
+  "newE": 236,
+  "usedE": [
+   115,
+   145
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac0000ca0",
+  "track": "shopify:www.orientwatchusa.com/tac0000ca0",
+  "vis": "",
+  "model": "orient-bambino-v3",
+  "mname": "Bambino Version 3",
+  "cname": "gris",
+  "hex": "#8b9097"
+ },
+ {
+  "id": "orient-tac08002f0",
+  "brand": "Orient",
+  "name": "Bambino Version 4 vert",
+  "ref": "FAC08002F0",
+  "style": "habillée",
+  "color": "vert",
+  "case": "doré",
+  "num": "index",
+  "comp": "date",
+  "d": 42,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 270.0,
+  "usdRef": 440.0,
+  "newE": 249,
+  "usedE": [
+   120,
+   155
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac08002f0",
+  "track": "shopify:www.orientwatchusa.com/tac08002f0",
+  "vis": "",
+  "model": "orient-bambino-v4",
+  "mname": "Bambino Version 4",
+  "cname": "vert",
+  "hex": "#2e5e44"
+ },
+ {
+  "id": "orient-tac08003a0",
+  "brand": "Orient",
+  "name": "Bambino Version 4 gris",
+  "ref": "FAC08003A0",
+  "style": "habillée",
+  "color": "gris",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 42,
+  "mvt": "Orient 48743 (automatique, sans stop-seconde)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 260.0,
+  "usdRef": 410.0,
+  "newE": 240,
+  "usedE": [
+   115,
+   150
+  ],
+  "url": "https://www.orientwatchusa.com/products/tac08003a0",
+  "track": "shopify:www.orientwatchusa.com/tac08003a0",
+  "vis": "",
+  "model": "orient-bambino-v4",
+  "mname": "Bambino Version 4",
+  "cname": "gris",
+  "hex": "#7f858c"
+ },
+ {
+  "id": "orient-ra-ac0021l30b",
+  "brand": "Orient",
+  "name": "Bambino Version 6 bleu",
+  "ref": "RA-AC0021L",
+  "style": "habillée",
+  "color": "bleu",
+  "case": "acier",
+  "num": "romains",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 3,
+  "usd": 265.0,
+  "usdRef": 415.0,
+  "newE": 245,
+  "usedE": [
+   120,
+   150
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0021l30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0021l30b",
+  "vis": "b",
+  "model": "orient-bambino-v6",
+  "mname": "Bambino Version 6",
+  "cname": "bleu",
+  "hex": "#2b4f9a"
+ },
+ {
+  "id": "orient-ra-ac0022s30b",
+  "brand": "Orient",
+  "name": "Bambino Version 6 blanc",
+  "ref": "RA-AC0022S",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "romains",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 3,
+  "usd": 265.0,
+  "usdRef": 415.0,
+  "newE": 245,
+  "usedE": [
+   120,
+   150
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0022s30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0022s30b",
+  "vis": "b",
+  "model": "orient-bambino-v6",
+  "mname": "Bambino Version 6",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-ra-ac0m02b30b",
+  "brand": "Orient",
+  "name": "Bambino Version 7 38 mm noir",
+  "ref": "RA-AC0M02B",
+  "style": "habillée",
+  "color": "noir",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 38.4,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 430.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0m02b30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0m02b30b",
+  "vis": "b",
+  "model": "orient-bambino-v7-38",
+  "mname": "Bambino Version 7 38 mm",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "orient-ra-ac0m03s30b",
+  "brand": "Orient",
+  "name": "Bambino Version 7 38 mm blanc",
+  "ref": "RA-AC0M03S",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 38.4,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 430.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0m03s30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0m03s30b",
+  "vis": "b",
+  "model": "orient-bambino-v7-38",
+  "mname": "Bambino Version 7 38 mm",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-ra-ac0029e30b",
+  "brand": "Orient",
+  "name": "Bambino Version 7 vert",
+  "ref": "RA-AC0029E",
+  "style": "habillée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 425.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0029e30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0029e30b",
+  "vis": "b",
+  "model": "orient-bambino-v7",
+  "mname": "Bambino Version 7",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ },
+ {
+  "id": "orient-ra-ac0030l30b",
+  "brand": "Orient",
+  "name": "Bambino Version 7 bleu glacier",
+  "ref": "RA-AC0030L",
+  "style": "habillée",
+  "color": "bleu",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 425.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0030l30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0030l30b",
+  "vis": "b",
+  "model": "orient-bambino-v7",
+  "mname": "Bambino Version 7",
+  "cname": "bleu glacier",
+  "hex": "#a9c6d8"
+ },
+ {
+  "id": "orient-ra-ak0701s30b",
+  "brand": "Orient",
+  "name": "Bambino Version 8 blanc",
+  "ref": "RA-AK0701S",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "romains",
+  "comp": "multi",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 430.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ak0701s30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ak0701s30b",
+  "vis": "b",
+  "model": "orient-bambino-v8",
+  "mname": "Bambino Version 8",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-ra-ak0705r30b",
+  "brand": "Orient",
+  "name": "Bambino Version 8 bordeaux",
+  "ref": "RA-AK0705R",
+  "style": "habillée",
+  "color": "rouge",
+  "case": "acier",
+  "num": "romains",
+  "comp": "multi",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 430.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ak0705r30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ak0705r30b",
+  "vis": "b",
+  "model": "orient-bambino-v8",
+  "mname": "Bambino Version 8",
+  "cname": "bordeaux",
+  "hex": "#6e1f2a"
+ },
+ {
+  "id": "orient-ra-bb0001e30b",
+  "brand": "Orient",
+  "name": "Bambino sans date vert",
+  "ref": "RA-BB0001E",
+  "style": "habillée",
+  "color": "vert",
+  "case": "acier",
+  "num": "romains",
+  "comp": "sans",
+  "d": 38.4,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 425.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-bb0001e30b",
+  "track": "shopify:www.orientwatchusa.com/ra-bb0001e30b",
+  "vis": "",
+  "model": "orient-bambino-nd",
+  "mname": "Bambino sans date",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ },
+ {
+  "id": "orient-ra-bb0002s30b",
+  "brand": "Orient",
+  "name": "Bambino sans date blanc",
+  "ref": "RA-BB0002S",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "romains",
+  "comp": "sans",
+  "d": 38.4,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 425.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-bb0002s30b",
+  "track": "shopify:www.orientwatchusa.com/ra-bb0002s30b",
+  "vis": "",
+  "model": "orient-bambino-nd",
+  "mname": "Bambino sans date",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-ra-ap0002s30b",
+  "brand": "Orient",
+  "name": "Bambino petite seconde",
+  "ref": "RA-AP0002S",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "petite seconde",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 290.0,
+  "usdRef": 450.0,
+  "newE": 268,
+  "usedE": [
+   130,
+   165
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ap0002s30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ap0002s30b",
+  "vis": "",
+  "model": "orient-bambino-ps",
+  "mname": "Bambino petite seconde",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-ra-ap0101b30b",
+  "brand": "Orient",
+  "name": "Bambino V2 petite seconde noir",
+  "ref": "RA-AP0101B",
+  "style": "habillée",
+  "color": "noir",
+  "case": "acier",
+  "num": "romains",
+  "comp": "petite seconde",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 310.0,
+  "usdRef": 425.0,
+  "newE": 286,
+  "usedE": [
+   140,
+   175
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ap0101b30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ap0101b30b",
+  "vis": "b",
+  "model": "orient-bambino-ps",
+  "mname": "Bambino petite seconde",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "orient-ra-ag0002s30b",
+  "brand": "Orient",
+  "name": "Bambino Open Heart blanc",
+  "ref": "RA-AG0002S",
+  "style": "squelette",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "cœur ouvert",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 455.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ag0002s30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ag0002s30b",
+  "vis": "tb",
+  "model": "orient-bambino-oh",
+  "mname": "Bambino Open Heart",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "orient-ra-ag0005l30b",
+  "brand": "Orient",
+  "name": "Bambino Open Heart bleu",
+  "ref": "RA-AG0005L",
+  "style": "squelette",
+  "color": "bleu",
+  "case": "acier",
+  "num": "index",
+  "comp": "cœur ouvert",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 295.0,
+  "usdRef": 455.0,
+  "newE": 272,
+  "usedE": [
+   130,
+   170
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ag0005l30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ag0005l30b",
+  "vis": "tb",
+  "model": "orient-bambino-oh",
+  "mname": "Bambino Open Heart",
+  "cname": "bleu",
+  "hex": "#2b4f9a"
+ },
+ {
+  "id": "orient-ra-ac0f06l30b",
+  "brand": "Orient",
+  "name": "Symphony III bleu",
+  "ref": "RA-AC0F06L",
+  "style": "habillée",
+  "color": "bleu",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 40,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 240.0,
+  "usdRef": 325.0,
+  "newE": 222,
+  "usedE": [
+   105,
+   135
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0f06l30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0f06l30b",
+  "vis": "b",
+  "model": "orient-ra-ac0f06l30b",
+  "mname": "Symphony III bleu",
+  "cname": "bleu",
+  "hex": "#2b4f9a"
+ },
+ {
+  "id": "orient-ra-ag0019b30b",
+  "brand": "Orient",
+  "name": "Azure cœur ouvert",
+  "ref": "RA-AG0019B",
+  "style": "squelette",
+  "color": "noir",
+  "case": "acier",
+  "num": "romains",
+  "comp": "cœur ouvert",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 270.0,
+  "usdRef": 415.0,
+  "newE": 249,
+  "usedE": [
+   120,
+   155
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ag0019b30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ag0019b30b",
+  "vis": "tb",
+  "model": "orient-bambino-oh",
+  "mname": "Bambino Open Heart",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "orient-ra-ac0023e30b",
+  "brand": "Orient",
+  "name": "Bambino Version 2 turquoise",
+  "ref": "RA-AC0023E",
+  "style": "habillée",
+  "color": "vert",
+  "case": "acier",
+  "num": "romains",
+  "comp": "sans",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 275.0,
+  "usdRef": 425.0,
+  "newE": 254,
+  "usedE": [
+   125,
+   155
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0023e30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0023e30b",
+  "vis": "b",
+  "model": "orient-bambino-v2",
+  "mname": "Bambino Version 2",
+  "cname": "turquoise",
+  "hex": "#2a8a86"
+ },
+ {
+  "id": "orient-ra-ac0024l30b",
+  "brand": "Orient",
+  "name": "Bambino Version 2 bleu ardoise",
+  "ref": "RA-AC0024L",
+  "style": "habillée",
+  "color": "bleu",
+  "case": "acier",
+  "num": "romains",
+  "comp": "sans",
+  "d": 40.5,
+  "mvt": "Orient F6 (remontage manuel + stop-seconde)",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Minéral bombé",
+  "n": 5,
+  "usd": 275.0,
+  "usdRef": 425.0,
+  "newE": 254,
+  "usedE": [
+   125,
+   155
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-ac0024l30b",
+  "track": "shopify:www.orientwatchusa.com/ra-ac0024l30b",
+  "vis": "b",
+  "model": "orient-bambino-v2",
+  "mname": "Bambino Version 2",
+  "cname": "bleu ardoise",
+  "hex": "#3d5569"
+ },
+ {
+  "id": "timex-tw2y54400",
+  "brand": "Timex",
+  "name": "Marlin Automatic vert",
+  "ref": "TW2Y54400",
+  "style": "habillée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 40,
+  "mvt": "Japonais 21 rubis (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 224.25,
+  "usdRef": 299.0,
+  "newE": 207,
+  "usedE": [
+   100,
+   130
+  ],
+  "url": "https://www.timex.com/products/marlin-automatic-40mm-leather-strap-watch-tw2y54400",
+  "track": "shopify:www.timex.com/marlin-automatic-40mm-leather-strap-watch-tw2y54400",
+  "vis": "b",
+  "model": "timex-marlin-auto",
+  "mname": "Marlin Automatic",
+  "cname": "vert",
+  "hex": "#2a5a40"
+ },
+ {
+  "id": "timex-twh6z9010",
+  "brand": "Timex",
+  "name": "Marlin Automatic Day-Date noir",
+  "ref": "TWH6Z9010",
+  "style": "habillée",
+  "color": "noir",
+  "case": "noir",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 40,
+  "mvt": "Japonais 21 rubis (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 194.25,
+  "usdRef": 259.0,
+  "newE": 179,
+  "usedE": [
+   85,
+   110
+  ],
+  "url": "https://www.timex.com/products/marlin-automatic-day-date-40mm-leather-strap-watch-twh6z9010",
+  "track": "shopify:www.timex.com/marlin-automatic-day-date-40mm-leather-strap-watch-twh6z9010",
+  "vis": "b",
+  "model": "timex-marlin-auto",
+  "mname": "Marlin Automatic",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "timex-twh6z8210",
+  "brand": "Timex",
+  "name": "Waterbury Automatic vert",
+  "ref": "TWH6Z8210",
+  "style": "plongée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 40,
+  "mvt": "Japonais 21 rubis (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 201.75,
+  "usdRef": 269.0,
+  "newE": 186,
+  "usedE": [
+   90,
+   115
+  ],
+  "url": "https://www.timex.com/products/waterbury-automatic-40mm-leather-strap-watch-twh6z8210",
+  "track": "shopify:www.timex.com/waterbury-automatic-40mm-leather-strap-watch-twh6z8210",
+  "vis": "b",
+  "model": "timex-twh6z8210",
+  "mname": "Waterbury Automatic vert",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ },
+ {
+  "id": "timex-twh6z6710",
+  "brand": "Timex",
+  "name": "Waterbury Traditional Automatic",
+  "ref": "TWH6Z6710",
+  "style": "terrain",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 39,
+  "mvt": "Japonais 21 rubis (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 194.25,
+  "usdRef": 259.0,
+  "newE": 179,
+  "usedE": [
+   85,
+   110
+  ],
+  "url": "https://www.timex.com/products/waterbury-traditional-automatic-39mm-leather-strap-watch-twh6z6710",
+  "track": "shopify:www.timex.com/waterbury-traditional-automatic-39mm-leather-strap-watch-twh6z6710",
+  "vis": "b",
+  "model": "timex-twh6z6710",
+  "mname": "Waterbury Traditional Automatic",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "timex-twh6z6310",
+  "brand": "Timex",
+  "name": "Marlin Sub-Dial Automatic",
+  "ref": "TWH6Z6310",
+  "style": "terrain",
+  "color": "blanc",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "petite seconde",
+  "d": 39,
+  "mvt": "Japonais 21 rubis (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 209.25,
+  "usdRef": 279.0,
+  "newE": 193,
+  "usedE": [
+   95,
+   120
+  ],
+  "url": "https://www.timex.com/products/marlin-sub-dial-automatic-39mm-leather-strap-watch-twh6z6310",
+  "track": "shopify:www.timex.com/marlin-sub-dial-automatic-39mm-leather-strap-watch-twh6z6310",
+  "vis": "",
+  "model": "timex-twh6z6310",
+  "mname": "Marlin Sub-Dial Automatic",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "timex-twh6z5710",
+  "brand": "Timex",
+  "name": "Navi Automatic vert",
+  "ref": "TWH6Z5710",
+  "style": "plongée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 41,
+  "mvt": "Japonais 21 rubis (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 194.25,
+  "usdRef": 259.0,
+  "newE": 179,
+  "usedE": [
+   85,
+   110
+  ],
+  "url": "https://www.timex.com/products/navi-automatic-41mm-leather-strap-watch-twh6z5710",
+  "track": "shopify:www.timex.com/navi-automatic-41mm-leather-strap-watch-twh6z5710",
+  "vis": "b",
+  "model": "timex-twh6z5710",
+  "mname": "Navi Automatic vert",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ },
+ {
+  "id": "timex-tw2r47900",
+  "brand": "Timex",
+  "name": "Marlin 1965 Reissue",
+  "ref": "TW2R47900",
+  "style": "habillée",
+  "color": "argent",
+  "case": "acier",
+  "num": "index",
+  "comp": "sans",
+  "d": 34,
+  "mvt": "Mécanique à remontage manuel",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 4,
+  "usd": 259.0,
+  "usdRef": 259.0,
+  "newE": 239,
+  "usedE": [
+   115,
+   145
+  ],
+  "url": "https://www.timex.com/products/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900",
+  "track": "shopify:www.timex.com/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900",
+  "vis": "",
+  "model": "timex-tw2r47900",
+  "mname": "Marlin 1965 Reissue",
+  "cname": "argent",
+  "hex": "#c9ccd1"
+ },
+ {
+  "id": "timex-tw2y71800",
+  "brand": "Timex",
+  "name": "MK1 Automatic",
+  "ref": "TW2Y71800",
+  "style": "terrain",
+  "color": "noir",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "date",
+  "d": 40,
+  "mvt": "Japonais (automatique)",
+  "type": "Automatique",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 309.0,
+  "usdRef": 309.0,
+  "newE": 285,
+  "usedE": [
+   140,
+   175
+  ],
+  "url": "https://www.timex.com/products/timex-mk1-automatic-40mm-leather-strap-watch-tw2y71800",
+  "track": "shopify:www.timex.com/timex-mk1-automatic-40mm-leather-strap-watch-tw2y71800",
+  "vis": "",
+  "model": "timex-tw2y71800",
+  "mname": "MK1 Automatic",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "timex-tw6a28700",
+  "brand": "Timex",
+  "name": "Marlin California Dial",
+  "ref": "TW6A28700",
+  "style": "habillée",
+  "color": "noir",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "sans",
+  "d": 34,
+  "mvt": "Mécanique à remontage manuel",
+  "type": "Remontage manuel",
+  "wr": "30 m",
+  "strap": "cuir",
+  "glass": "Acrylique",
+  "n": 5,
+  "usd": 299.0,
+  "usdRef": 299.0,
+  "newE": 276,
+  "usedE": [
+   135,
+   170
+  ],
+  "url": "https://www.timex.com/products/marlin-california-dial-limited-edition-34mm-leather-strap-watch-tw6a28700",
+  "track": "shopify:www.timex.com/marlin-california-dial-limited-edition-34mm-leather-strap-watch-tw6a28700",
+  "vis": "",
+  "model": "timex-tw6a28700",
+  "mname": "Marlin California Dial",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "seagull-6075",
+  "brand": "Seagull",
+  "name": "Petite seconde classique",
+  "ref": "6075",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "petite seconde",
+  "d": 40,
+  "mvt": "Seagull ST17 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 149.0,
+  "usdRef": 124.0,
+  "newE": 138,
+  "usedE": [
+   75,
+   95
+  ],
+  "url": "https://seagullwatchofficial.com/products/6075",
+  "track": "shopify:seagullwatchofficial.com/6075",
+  "vis": "b",
+  "model": "seagull-6075",
+  "mname": "Petite seconde classique",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-6184",
+  "brand": "Seagull",
+  "name": "Slim petite seconde saumon",
+  "ref": "6184",
+  "style": "habillée",
+  "color": "saumon",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "petite seconde",
+  "d": 40,
+  "mvt": "Seagull ST17 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 174.0,
+  "usdRef": 199.0,
+  "newE": 161,
+  "usedE": [
+   90,
+   110
+  ],
+  "url": "https://seagullwatchofficial.com/products/6184",
+  "track": "shopify:seagullwatchofficial.com/6184",
+  "vis": "b",
+  "model": "seagull-6184",
+  "mname": "Slim petite seconde saumon",
+  "cname": "saumon",
+  "hex": "#e6a88a"
+ },
+ {
+  "id": "seagull-6066",
+  "brand": "Seagull",
+  "name": "Minimaliste trois aiguilles",
+  "ref": "6066",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "sans",
+  "d": 41,
+  "mvt": "Seagull ST1601 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 161.0,
+  "usdRef": 124.0,
+  "newE": 149,
+  "usedE": [
+   80,
+   105
+  ],
+  "url": "https://seagullwatchofficial.com/products/seagull-minimalist-three-hand-automatic-watch-6066",
+  "track": "shopify:seagullwatchofficial.com/seagull-minimalist-three-hand-automatic-watch-6066",
+  "vis": "",
+  "model": "seagull-6066",
+  "mname": "Minimaliste trois aiguilles",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-6061",
+  "brand": "Seagull",
+  "name": "Slim Business",
+  "ref": "6061",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "index",
+  "comp": "sans",
+  "d": 40,
+  "mvt": "Seagull ST2500 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 139.0,
+  "usdRef": 139.0,
+  "newE": 128,
+  "usedE": [
+   70,
+   90
+  ],
+  "url": "https://seagullwatchofficial.com/products/6061",
+  "track": "shopify:seagullwatchofficial.com/6061",
+  "vis": "b",
+  "model": "seagull-6061",
+  "mname": "Slim Business",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-6201",
+  "brand": "Seagull",
+  "name": "Bauhaus petite seconde pétrole",
+  "ref": "6201",
+  "style": "habillée",
+  "color": "vert",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "petite seconde",
+  "d": 40,
+  "mvt": "Seagull ST17 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 236.0,
+  "usdRef": null,
+  "newE": 218,
+  "usedE": [
+   120,
+   150
+  ],
+  "url": "https://seagullwatchofficial.com/products/seagull-bauhaus-small-second-automatic-watch-6201",
+  "track": "shopify:seagullwatchofficial.com/seagull-bauhaus-small-second-automatic-watch-6201",
+  "vis": "b",
+  "model": "seagull-6201",
+  "mname": "Bauhaus petite seconde pétrole",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ },
+ {
+  "id": "seagull-6161",
+  "brand": "Seagull",
+  "name": "Bauhaus Horizon Sunburst",
+  "ref": "6161",
+  "style": "habillée",
+  "color": "gris",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "petite seconde",
+  "d": 40,
+  "mvt": "Seagull ST17 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 236.0,
+  "usdRef": null,
+  "newE": 218,
+  "usedE": [
+   120,
+   150
+  ],
+  "url": "https://seagullwatchofficial.com/products/seagull-bauhaus-small-second-horizon-sunburst-watch-6161",
+  "track": "shopify:seagullwatchofficial.com/seagull-bauhaus-small-second-horizon-sunburst-watch-6161",
+  "vis": "b",
+  "model": "seagull-6161",
+  "mname": "Bauhaus Horizon Sunburst",
+  "cname": "gris",
+  "hex": "#8b9097"
+ },
+ {
+  "id": "seagull-6080",
+  "brand": "Seagull",
+  "name": "Pilote jour-date",
+  "ref": "6080",
+  "style": "pilote",
+  "color": "crème",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "multi",
+  "d": 43,
+  "mvt": "Seagull ST2502 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 189.0,
+  "usdRef": 166.0,
+  "newE": 175,
+  "usedE": [
+   95,
+   120
+  ],
+  "url": "https://seagullwatchofficial.com/products/6080",
+  "track": "shopify:seagullwatchofficial.com/6080",
+  "vis": "b",
+  "model": "seagull-6080",
+  "mname": "Pilote jour-date",
+  "cname": "crème",
+  "hex": "#eee2c4"
+ },
+ {
+  "id": "seagull-6063",
+  "brand": "Seagull",
+  "name": "Master jour-date",
+  "ref": "6063",
+  "style": "pilote",
+  "color": "blanc",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "multi",
+  "d": 42,
+  "mvt": "Seagull ST2502 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 199.0,
+  "usdRef": 220.0,
+  "newE": 184,
+  "usedE": [
+   100,
+   130
+  ],
+  "url": "https://seagullwatchofficial.com/products/6063",
+  "track": "shopify:seagullwatchofficial.com/6063",
+  "vis": "b",
+  "model": "seagull-6063",
+  "mname": "Master jour-date",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-6157",
+  "brand": "Seagull",
+  "name": "GMT pilote « panda »",
+  "ref": "6157",
+  "style": "pilote",
+  "color": "blanc",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "GMT",
+  "d": 42,
+  "mvt": "Seagull ST2502 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 229.0,
+  "usdRef": 225.0,
+  "newE": 212,
+  "usedE": [
+   115,
+   145
+  ],
+  "url": "https://seagullwatchofficial.com/products/6157",
+  "track": "shopify:seagullwatchofficial.com/6157",
+  "vis": "",
+  "model": "seagull-6157",
+  "mname": "GMT pilote « panda »",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-622",
+  "brand": "Seagull",
+  "name": "Open Heart jour-date",
+  "ref": "622",
+  "style": "squelette",
+  "color": "blanc",
+  "case": "acier",
+  "num": "romains",
+  "comp": "cœur ouvert",
+  "d": 42,
+  "mvt": "Seagull ST2502 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 139.0,
+  "usdRef": 124.0,
+  "newE": 128,
+  "usedE": [
+   70,
+   90
+  ],
+  "url": "https://seagullwatchofficial.com/products/seagull-open-heart-day-date-skeleton-watch-622-624-625-626",
+  "track": "shopify:seagullwatchofficial.com/seagull-open-heart-day-date-skeleton-watch-622-624-625-626",
+  "vis": "tb",
+  "model": "seagull-622",
+  "mname": "Open Heart jour-date",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-6162",
+  "brand": "Seagull",
+  "name": "Business chiffres romains",
+  "ref": "6162",
+  "style": "habillée",
+  "color": "blanc",
+  "case": "acier",
+  "num": "romains",
+  "comp": "date",
+  "d": 40,
+  "mvt": "Seagull ST2130 (automatique)",
+  "type": "Automatique",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 274.0,
+  "usdRef": 243.0,
+  "newE": 253,
+  "usedE": [
+   140,
+   175
+  ],
+  "url": "https://seagullwatchofficial.com/products/6162",
+  "track": "shopify:seagullwatchofficial.com/6162",
+  "vis": "",
+  "model": "seagull-6162",
+  "mname": "Business chiffres romains",
+  "cname": "blanc",
+  "hex": "#f4f4f1"
+ },
+ {
+  "id": "seagull-1963a",
+  "brand": "Seagull",
+  "name": "1963 chronographe",
+  "ref": "1963A",
+  "style": "chrono",
+  "color": "crème",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "chronographe",
+  "d": 38,
+  "mvt": "Seagull ST19 (remontage manuel)",
+  "type": "Remontage manuel",
+  "wr": "50 m",
+  "strap": "cuir",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 818.0,
+  "usdRef": null,
+  "newE": 756,
+  "usedE": [
+   150,
+   220
+  ],
+  "url": "https://seagullwatchofficial.com/products/seagull-1963a",
+  "track": "shopify:seagullwatchofficial.com/seagull-1963a",
+  "vis": "b",
+  "model": "seagull-1963a",
+  "mname": "1963 chronographe",
+  "cname": "crème",
+  "hex": "#eee2c4"
+ },
+ {
+  "id": "seiko-srpd55",
+  "brand": "Seiko",
+  "name": "5 Sports noir",
+  "ref": "SRPD55K1",
+  "style": "plongée",
+  "color": "noir",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 42.5,
+  "mvt": "Seiko 4R36 (automatique, remontage manuel)",
+  "type": "Automatique",
+  "strap": "acier",
+  "glass": "Hardlex",
+  "n": 3,
+  "usd": null,
+  "usdRef": null,
+  "newE": null,
+  "newRange": [
+   200,
+   290
+  ],
+  "usedE": [
+   130,
+   180
+  ],
+  "url": "https://www.seikowatches.com/us-en/products/5sports/srpd55",
+  "track": null,
+  "wr": "100 m",
+  "vis": "b",
+  "model": "seiko-5-sports",
+  "mname": "5 Sports",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "seiko-srpd63",
+  "brand": "Seiko",
+  "name": "5 Sports vert",
+  "ref": "SRPD63K1",
+  "style": "plongée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 42.5,
+  "mvt": "Seiko 4R36 (automatique, remontage manuel)",
+  "type": "Automatique",
+  "strap": "acier",
+  "glass": "Hardlex",
+  "n": 3,
+  "usd": null,
+  "usdRef": null,
+  "newE": null,
+  "newRange": [
+   200,
+   290
+  ],
+  "usedE": [
+   130,
+   180
+  ],
+  "url": "https://www.seikowatches.com/us-en/products/5sports/srpd63",
+  "track": null,
+  "wr": "100 m",
+  "vis": "b",
+  "model": "seiko-5-sports",
+  "mname": "5 Sports",
+  "cname": "vert",
+  "hex": "#2f5a3c"
+ },
+ {
+  "id": "seiko-srpg27",
+  "brand": "Seiko",
+  "name": "5 Sports Field",
+  "ref": "SRPG27K1",
+  "style": "terrain",
+  "color": "noir",
+  "case": "acier",
+  "num": "arabes",
+  "comp": "jour-date",
+  "d": 39.4,
+  "mvt": "Seiko 4R36 (automatique, remontage manuel)",
+  "type": "Automatique",
+  "strap": "acier",
+  "glass": "Hardlex",
+  "n": 2,
+  "usd": null,
+  "usdRef": null,
+  "newE": null,
+  "newRange": [
+   220,
+   260
+  ],
+  "usedE": [
+   140,
+   180
+  ],
+  "url": "https://www.seikowatches.com/us-en/products/5sports/srpg27",
+  "track": null,
+  "wr": "100 m",
+  "vis": "b",
+  "model": "seiko-srpg27",
+  "mname": "5 Sports Field",
+  "cname": "noir",
+  "hex": "#1b1b1d"
+ },
+ {
+  "id": "orient-kamasu",
+  "brand": "Orient",
+  "name": "Kamasu vert",
+  "ref": "RA-AA0004E",
+  "style": "plongée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "jour-date",
+  "d": 41.8,
+  "mvt": "Orient F6922 (remontage manuel + stop-seconde)",
+  "type": "Automatique",
+  "strap": "acier",
+  "glass": "Saphir",
+  "n": 5,
+  "usd": 375,
+  "usdRef": null,
+  "newE": 346,
+  "usedE": [
+   190,
+   230
+  ],
+  "url": "https://www.orientwatchusa.com/products/ra-aa0004e39b",
+  "track": "shopify:www.orientwatchusa.com/ra-aa0004e39b",
+  "wr": "200 m",
+  "vis": "",
+  "model": "orient-kamasu",
+  "mname": "Kamasu vert",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ },
+ {
+  "id": "vostok-amphibia-scuba",
+  "brand": "Vostok",
+  "name": "Amphibia 090 bleu",
+  "ref": "090059M",
+  "style": "plongée",
+  "color": "bleu",
+  "case": "acier",
+  "num": "index",
+  "comp": "date",
+  "d": 41,
+  "mvt": "Vostok 2416B (automatique)",
+  "type": "Automatique",
+  "strap": "acier",
+  "glass": "Acrylique",
+  "n": 4,
+  "usd": 155.0,
+  "usdRef": 186.0,
+  "newE": 143,
+  "newRange": [
+   120,
+   150
+  ],
+  "usedE": [
+   70,
+   110
+  ],
+  "url": "https://meranom.com/en/amphibian-classic/090/vostok-watch-amphibian-classic-090059m.html",
+  "track": "meranom:https://meranom.com/en/amphibian-classic/090/vostok-watch-amphibian-classic-090059m.html",
+  "wr": "200 m",
+  "vis": "",
+  "model": "vostok-amphibia-scuba",
+  "mname": "Amphibia 090 bleu",
+  "cname": "bleu",
+  "hex": "#2b4f9a"
+ },
+ {
+  "id": "vostok-amphibia-420",
+  "brand": "Vostok",
+  "name": "Amphibia 420 vert",
+  "ref": "420307",
+  "style": "plongée",
+  "color": "vert",
+  "case": "acier",
+  "num": "index",
+  "comp": "sans",
+  "d": 39,
+  "mvt": "Vostok 2416B (automatique)",
+  "type": "Automatique",
+  "strap": "acier",
+  "glass": "Acrylique",
+  "n": 3,
+  "usd": 155,
+  "usdRef": 186,
+  "newE": 143,
+  "usedE": [
+   70,
+   110
+  ],
+  "url": "https://meranom.com/en/amphibian-classic/420/vostok-watch-amphibian-classic-420307.html",
+  "track": "meranom:https://meranom.com/en/amphibian-classic/420/vostok-watch-amphibian-classic-420307.html",
+  "wr": "200 m",
+  "vis": "",
+  "model": "vostok-amphibia-420",
+  "mname": "Amphibia 420 vert",
+  "cname": "vert",
+  "hex": "#2f6b4a"
+ }
+]</script>
+
+<script>
+{
+const W=JSON.parse(document.getElementById('catalog').textContent);
+const BY=Object.fromEntries(W.map(w=>[w.id,w]));
+const MOD={};W.forEach(w=>(MOD[w.model]??=[]).push(w));
+const vars=w=>MOD[w.model];const NM=Object.keys(MOD).length;
+const fullName=w=>vars(w).length>1?w.mname+' '+w.cname:w.mname;
+const STY=['tous','habillée','squelette','terrain','pilote','plongée','chrono'];
+const IMP={style:3,color:2,comp:2,num:1.5,case:1.5,size:1,brand:.8,strap:1.5};
+const LBL={style:'',color:'cadran ',comp:'',num:'chiffres ',case:'boîtier ',size:'',brand:'',strap:'bracelet '};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=(w,i)=>`img/${w.id}-${i}.jpg`;
+const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+const ICON={heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.6 3.7 4 6.9C19 15.6 12 20 12 20z"/></svg>',eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',no:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',top:'<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="4.5"/><circle cx="12" cy="14" r="1.4"/><path d="M12 2.5v5M9.5 5L12 2.5 14.5 5"/></svg>',back:'<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4.5"/><circle cx="12" cy="10" r="1.4"/><path d="M12 21.5v-5M9.5 19l2.5 2.5 2.5-2.5"/></svg>'};
+const VIS=w=>(w.vis||'').split('').map(c=>c==='t'?`<span class="vb" title="Mouvement visible côté cadran">${ICON.top}Cadran</span>`:`<span class="vb" title="Mouvement visible par le fond transparent">${ICON.back}Fond</span>`).join('');
+const size=d=>d<=38.5?'≤ 38 mm':d<=40.5?'39–40 mm':d<=42?'41–42 mm':'43 mm et +';
+const feats=w=>({style:w.style,color:w.color,comp:w.comp,num:w.num,case:w.case,size:size(w.d),brand:w.brand,strap:w.strap});
+
+// ---------- state ----------
+const st={q:'',noise:{},seen:new Set(),strap:'cuir',style:'tous',mode:'occasion',max:200,sort:'reco',recoRound:0,shown:new Set(),reco:[],listTab:'watch',range:'1M'};
+let P={likes:[],nope:[],watch:[],req:[]};
+let PR={"orient-kamasu":{"track":"shopify:www.orientwatchusa.com/ra-aa0004e39b","cur":"USD","pts":[["2026-12-03",375,null,true]]},"orient-ra-ac0021l30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0021l30b","cur":"USD","pts":[["2026-12-03",265.0,415.0,true]]},"orient-ra-ac0022s30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0022s30b","cur":"USD","pts":[["2026-12-03",265.0,415.0,true]]},"orient-ra-ac0023e30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0023e30b","cur":"USD","pts":[["2026-12-03",275.0,425.0,true]]},"orient-ra-ac0024l30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0024l30b","cur":"USD","pts":[["2026-12-03",275.0,425.0,true]]},"orient-ra-ac0029e30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0029e30b","cur":"USD","pts":[["2026-12-03",295.0,425.0,true]]},"orient-ra-ac0030l30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0030l30b","cur":"USD","pts":[["2026-12-03",295.0,425.0,true]]},"orient-ra-ac0f06l30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0f06l30b","cur":"USD","pts":[["2026-12-03",240.0,325.0,true]]},"orient-ra-ac0m02b30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0m02b30b","cur":"USD","pts":[["2026-12-03",295.0,430.0,true]]},"orient-ra-ac0m03s30b":{"track":"shopify:www.orientwatchusa.com/ra-ac0m03s30b","cur":"USD","pts":[["2026-12-03",295.0,430.0,true]]},"orient-ra-ag0002s30b":{"track":"shopify:www.orientwatchusa.com/ra-ag0002s30b","cur":"USD","pts":[["2026-12-03",295.0,455.0,true]]},"orient-ra-ag0005l30b":{"track":"shopify:www.orientwatchusa.com/ra-ag0005l30b","cur":"USD","pts":[["2026-12-03",295.0,455.0,true]]},"orient-ra-ag0019b30b":{"track":"shopify:www.orientwatchusa.com/ra-ag0019b30b","cur":"USD","pts":[["2026-12-03",270.0,415.0,true]]},"orient-ra-ak0701s30b":{"track":"shopify:www.orientwatchusa.com/ra-ak0701s30b","cur":"USD","pts":[["2026-12-03",295.0,430.0,true]]},"orient-ra-ak0705r30b":{"track":"shopify:www.orientwatchusa.com/ra-ak0705r30b","cur":"USD","pts":[["2026-12-03",295.0,430.0,true]]},"orient-ra-ap0002s30b":{"track":"shopify:www.orientwatchusa.com/ra-ap0002s30b","cur":"USD","pts":[["2026-12-03",290.0,450.0,true]]},"orient-ra-ap0101b30b":{"track":"shopify:www.orientwatchusa.com/ra-ap0101b30b","cur":"USD","pts":[["2026-12-03",310.0,425.0,true]]},"orient-ra-bb0001e30b":{"track":"shopify:www.orientwatchusa.com/ra-bb0001e30b","cur":"USD","pts":[["2026-12-03",295.0,425.0,true]]},"orient-ra-bb0002s30b":{"track":"shopify:www.orientwatchusa.com/ra-bb0002s30b","cur":"USD","pts":[["2026-12-03",295.0,425.0,true]]},"orient-tac00001b0":{"track":"shopify:www.orientwatchusa.com/tac00001b0","cur":"USD","pts":[["2026-12-03",270.0,430.0,true]]},"orient-tac00008w0":{"track":"shopify:www.orientwatchusa.com/tac00008w0","cur":"USD","pts":[["2026-12-03",255.0,405.0,true]]},"orient-tac00009n0":{"track":"shopify:www.orientwatchusa.com/tac00009n0","cur":"USD","pts":[["2026-12-03",255.0,405.0,true]]},"orient-tac0000ca0":{"track":"shopify:www.orientwatchusa.com/tac0000ca0","cur":"USD","pts":[["2026-12-03",255.0,405.0,true]]},"orient-tac0000dd0":{"track":"shopify:www.orientwatchusa.com/tac0000dd0","cur":"USD","pts":[["2026-12-03",255.0,405.0,true]]},"orient-tac08002f0":{"track":"shopify:www.orientwatchusa.com/tac08002f0","cur":"USD","pts":[["2026-12-03",270.0,440.0,true]]},"orient-tac08003a0":{"track":"shopify:www.orientwatchusa.com/tac08003a0","cur":"USD","pts":[["2026-12-03",260.0,410.0,true]]},"seagull-1963a":{"track":"shopify:seagullwatchofficial.com/seagull-1963a","cur":"USD","pts":[["2026-12-03",818.0,null,true]]},"seagull-6061":{"track":"shopify:seagullwatchofficial.com/6061","cur":"USD","pts":[["2026-12-03",139.0,139.0,true]]},"seagull-6063":{"track":"shopify:seagullwatchofficial.com/6063","cur":"USD","pts":[["2026-12-03",199.0,220.0,true]]},"seagull-6066":{"track":"shopify:seagullwatchofficial.com/seagull-minimalist-three-hand-automatic-watch-6066","cur":"USD","pts":[["2026-12-03",161.0,124.0,true]]},"seagull-6075":{"track":"shopify:seagullwatchofficial.com/6075","cur":"USD","pts":[["2026-12-03",149.0,124.0,true]]},"seagull-6080":{"track":"shopify:seagullwatchofficial.com/6080","cur":"USD","pts":[["2026-12-03",189.0,166.0,true]]},"seagull-6157":{"track":"shopify:seagullwatchofficial.com/6157","cur":"USD","pts":[["2026-12-03",229.0,225.0,true]]},"seagull-6161":{"track":"shopify:seagullwatchofficial.com/seagull-bauhaus-small-second-horizon-sunburst-watch-6161","cur":"USD","pts":[["2026-12-03",236.0,null,true]]},"seagull-6162":{"track":"shopify:seagullwatchofficial.com/6162","cur":"USD","pts":[["2026-12-03",274.0,243.0,true]]},"seagull-6184":{"track":"shopify:seagullwatchofficial.com/6184","cur":"USD","pts":[["2026-12-03",174.0,199.0,true]]},"seagull-6201":{"track":"shopify:seagullwatchofficial.com/seagull-bauhaus-small-second-automatic-watch-6201","cur":"USD","pts":[["2026-12-03",236.0,null,true]]},"seagull-622":{"track":"shopify:seagullwatchofficial.com/seagull-open-heart-day-date-skeleton-watch-622-624-625-626","cur":"USD","pts":[["2026-12-03",139.0,124.0,true]]},"timex-tw2r47900":{"track":"shopify:www.timex.com/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900","cur":"USD","pts":[["2026-12-03",259.0,259.0,true]]},"timex-tw2y54400":{"track":"shopify:www.timex.com/marlin-automatic-40mm-leather-strap-watch-tw2y54400","cur":"USD","pts":[["2026-12-03",224.25,299.0,true]]},"timex-tw2y71800":{"track":"shopify:www.timex.com/timex-mk1-automatic-40mm-leather-strap-watch-tw2y71800","cur":"USD","pts":[["2026-12-03",309.0,309.0,true]]},"timex-tw6a28700":{"track":"shopify:www.timex.com/marlin-california-dial-limited-edition-34mm-leather-strap-watch-tw6a28700","cur":"USD","pts":[["2026-12-03",299.0,299.0,true]]},"timex-twh6z5710":{"track":"shopify:www.timex.com/navi-automatic-41mm-leather-strap-watch-twh6z5710","cur":"USD","pts":[["2026-12-03",194.25,259.0,true]]},"timex-twh6z6310":{"track":"shopify:www.timex.com/marlin-sub-dial-automatic-39mm-leather-strap-watch-twh6z6310","cur":"USD","pts":[["2026-12-03",209.25,279.0,true]]},"timex-twh6z6710":{"track":"shopify:www.timex.com/waterbury-traditional-automatic-39mm-leather-strap-watch-twh6z6710","cur":"USD","pts":[["2026-12-03",194.25,259.0,true]]},"timex-twh6z8210":{"track":"shopify:www.timex.com/waterbury-automatic-40mm-leather-strap-watch-twh6z8210","cur":"USD","pts":[["2026-12-03",201.75,269.0,true]]},"timex-twh6z9010":{"track":"shopify:www.timex.com/marlin-automatic-day-date-40mm-leather-strap-watch-twh6z9010","cur":"USD","pts":[["2026-12-03",194.25,259.0,true]]},"vostok-amphibia-420":{"track":"meranom:https://meranom.com/en/amphibian-classic/420/vostok-watch-amphibian-classic-420307.html","cur":"USD","pts":[["2026-12-03",155.0,186.0,true]]},"vostok-amphibia-scuba":{"track":"meranom:https://meranom.com/en/amphibian-classic/090/vostok-watch-amphibian-classic-090059m.html","cur":"USD","pts":[["2026-12-03",155.0,186.0,true]]}};let FX=1.0827;let prefRef=null;let dbOk=false;
+const lsGet=()=>{try{const v=JSON.parse(localStorage.getItem('mw-prefs')||'null');if(v&&Array.isArray(v.likes))return v}catch(e){}return null};
+const lsSet=()=>{try{localStorage.setItem('mw-prefs',JSON.stringify(P))}catch(e){}};
+{const l=lsGet();if(l)P={likes:l.likes||[],nope:l.nope||[],watch:l.watch||[],req:l.req||[]}}
+let wq=Promise.resolve();
+function persist(){lsSet();ghSave();if(!prefRef)return;const body={likes:P.likes,nope:P.nope,watch:P.watch,req:P.req,updated:new Date().toISOString()};wq=wq.then(()=>prefRef.set(body)).catch(()=>{});}
+
+// ---------- prices ----------
+const usdNow=w=>{const d=PR[w.id];const p=d&&d.pts&&d.pts.length?d.pts[d.pts.length-1]:null;return p?p[1]:w.usd};
+const newNow=w=>{const u=usdNow(w);return u?u/FX:null};
+const newRange=w=>w.newRange||null;
+const usedMid=w=>(w.usedE[0]+w.usedE[1])/2;
+const cmpPrice=w=>st.mode==='neuf'?(newNow(w)??newRange(w)[0]):w.usedE[0];
+const priceLabel=w=>st.mode==='neuf'?(newNow(w)?fmt(newNow(w)):`${w.newRange[0]}–${w.newRange[1]} €`):`${w.usedE[0]}–${w.usedE[1]} €`;
+function trend(w){const d=PR[w.id];if(!d||!d.pts||d.pts.length<2)return null;const a=d.pts[d.pts.length-2][1],b=d.pts[d.pts.length-1][1];if(a===b)return null;return (b-a)/a}
+
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const hay=w=>norm([w.brand,w.mname,w.name,w.ref,w.cname,w.style,w.comp,w.mvt].join(' '));
+const matchQ=w=>{const q=norm(st.q).trim();return !q||q.split(/\s+/).every(x=>hay(w).includes(x))};
+const BRANDS=[...new Set(W.map(w=>w.brand))];
+let LS=null;const LIVE=true;const APP=true;const HOOK={tok:()=>false,load:async()=>false};
+const bkey=q=>norm(q).trim().replace(/\s+/g,' ');
+const okUrl=u=>/^https:\/\//.test(u||'')?esc(u):'#';
+const lsItems=o=>(o&&o.items||[]).filter(x=>x.p<=st.max).sort((a,b)=>a.p-b.p);
+const ldate=s=>s?new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'';
+function lcard(x){return `<a class="card lst" href="${okUrl(x.u)}" target="_blank" rel="noopener"><div class="ph"><img src="${okUrl(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div><div class="body"><span class="brand">${esc(x.src||'eBay')}${x.c?' · '+esc(x.c):''}</span><h3>${esc(x.t)}</h3><div class="price"><b>${fmt(x.p)}</b><span>${x.ship>0?'+ '+fmt(x.ship)+' de port':x.ship===0?'port offert':''}</span></div>${x.n||(x.prev&&x.prev>x.p)?`<div class="chips">${x.n?'<span class="chip red">nouveau</span>':''}${x.prev&&x.prev>x.p?`<span class="chip down">▼ était ${fmt(x.prev)}</span>`:''}</div>`:''}</div></a>`}
+let reqT=null,pollN=0,pollT=null;
+const pendingReq=()=>P.req.filter(r=>!(LS&&LS.brands&&LS.brands[bkey(r.q)]));
+function autoReq(q){const k=bkey(q);if(k.length<3||W.some(matchQ))return;if(!P.req.some(r=>bkey(r.q)===k)){P.req.push({q:q.trim(),t:new Date().toISOString()});persist()}if(window.montres){window.montres.chercher('vinted',q.trim()+' automatique',st.max);window.montres.chercher('lbc',q.trim()+' automatique',st.max)}const g=document.getElementById('grid');if(g)g.innerHTML=gridHTML()}
+function startPoll(){}
+function reshuffle(){st.noise={};Object.keys(MOD).forEach(m=>st.noise[m]=Math.random());st.recoRound++}
+reshuffle();
+// ---------- taste ----------
+function profile(){const pf={};const add=(id,k)=>{const w=BY[id];if(!w)return;for(const [t,v] of Object.entries(feats(w))){const key=t+':'+v;pf[key]=(pf[key]||0)+k}};P.likes.forEach(id=>add(id,1));P.nope.forEach(id=>add(id,-.7));const n=P.likes.length+1;for(const k in pf)pf[k]/=n;return pf}
+function score(w,pf){let s=0;for(const [t,v] of Object.entries(feats(w)))s+=(pf[t+':'+v]||0)*IMP[t];return s}
+function tasteChips(){const pf=profile();return Object.entries(pf).filter(([k,v])=>v>.34).sort((a,b)=>b[1]*IMP[b[0].split(':')[0]]-a[1]*IMP[a[0].split(':')[0]]).slice(0,6).map(([k])=>{const [t,v]=k.split(':');return LBL[t]+v})}
+function sim(a,b){let s=0,why=[];const fa=feats(a),fb=feats(b);for(const t in fa)if(fa[t]===fb[t]){s+=IMP[t];if(['style','color','comp','num','case'].includes(t))why.push(LBL[t]+fa[t])}s-=Math.abs(a.d-b.d)*.3;return{s,why:why.slice(0,3)}}
+function pickReco(){
+ const pf=profile();const has=P.likes.length>0;
+ let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap==='cuir'));
+ let fresh=cand.filter(w=>!st.shown.has(w.model));if(new Set(fresh.map(w=>w.model)).size<6){st.shown.clear();fresh=cand}
+ const ranked=fresh.map(w=>({w,s:has?score(w,pf)+Math.random()*1.2:Math.random()})).sort((a,b)=>b.s-a.s);
+ const out=[];const brands={};const ms=new Set();
+ for(const r of ranked){if(out.length>=6)break;if(ms.has(r.w.model))continue;if(!has&&(brands[r.w.brand]||0)>=2)continue;brands[r.w.brand]=(brands[r.w.brand]||0)+1;ms.add(r.w.model);out.push(r.w)}
+ out.forEach(w=>st.shown.add(w.model));st.reco=out.map(w=>w.id);st.recoRound++;
+}
+
+// ---------- rendering ----------
+const app=document.getElementById('app');
+function nav(active){const n=P.watch.length;return `<nav class="top"><div><h1>Montres mécaniques à 200 €</h1></div><div class="tabs"><a href="#" class="${active==='home'?'on':''}">Découvrir</a><a href="#liste" class="${active==='liste'?'on':''}">Ma liste ${n?`<span class="count">${n}</span>`:''}</a></div></nav>`}
+function card(w,why){
+ const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const t=trend(w);
+ const V=vars(w);
+ return `<article class="card" tabindex="0" data-open="${w.id}" data-why="${esc(why||'')}" aria-label="${esc(w.brand+' '+fullName(w))}">
+ <div class="ph"><img src="${img(w,1)}" alt="${esc(w.brand+' '+fullName(w))}" loading="lazy" data-main>${w.vis?`<div class="vis">${VIS(w)}</div>`:''}
+ <div class="acts"><button class="ic like" data-like="${w.id}" aria-pressed="${liked}" aria-label="J'aime" title="J'aime">${ICON.heart}</button><button class="ic eye" data-watch="${w.id}" aria-pressed="${watched}" aria-label="Garder un œil" title="Ajouter à ma liste">${ICON.eye}</button><button class="ic no" data-nope="${w.id}" aria-pressed="${P.nope.includes(w.id)}" aria-label="Pas pour moi" title="${P.nope.includes(w.id)?'Remettre dans les suggestions':'Pas pour moi'}">${ICON.no}</button></div></div>
+ <div class="thumbs">${Array.from({length:Math.min(w.n,4)},(_,i)=>`<img src="${img(w,i+1)}" alt="" loading="lazy" data-sw="${i+1}" class="${i?'':'on'}">`).join('')}</div>
+ <div class="body">${why?`<span class="why">${esc(why)}</span>`:''}<span class="brand">${esc(w.brand)} · ${esc(w.ref)}</span><h3>${esc(w.mname)}</h3>
+ ${V.length>1?`<div class="sws" role="group" aria-label="Coloris">${V.map(v=>`<button class="sw ${v.id===w.id?'on':''}" style="--c:${v.hex}" data-var="${v.id}" aria-pressed="${v.id===w.id}" aria-label="Cadran ${esc(v.cname)}" title="Cadran ${esc(v.cname)}"></button>`).join('')}<span class="brand">${esc(w.cname)} · ${V.length} coloris</span></div>`:''}
+ <div class="chips"><span class="chip ${w.style==='chrono'?'red':''}">${esc(w.style)}</span><span class="chip">${w.d} mm</span><span class="chip">${w.strap}</span></div>
+ <div class="price"><b>${priceLabel(w)}</b><span>${st.mode==='neuf'?'neuf':'occasion est.'}</span>${t?`<span class="${t>0?'up':'down'}">${t>0?'▲':'▼'} ${Math.abs(t*100).toFixed(0)} %</span>`:''}</div>
+ </div></article>`;
+}
+function filtered(){
+ const pf=profile();
+ const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
+ const has=P.likes.length>0,reco=st.sort==='reco';
+ const vk=w=>has?-score(w,pf):cmpPrice(w);
+ const best={};for(const w of ok){const b=best[w.model];if(!b||vk(w)<vk(b))best[w.model]=w}
+ const mk=w=>reco?-(has?score(w,pf)+st.noise[w.model]*1.2-(st.seen.has(w.model)?4:0):st.noise[w.model]-(st.seen.has(w.model)?2:0)):cmpPrice(w);
+ return Object.values(best).sort((a,b)=>mk(a)-mk(b));
+}
+function whyFor(w){if(!P.likes.length||st.sort!=='reco')return '';const best=P.likes.map(l=>BY[l]).filter(l=>l&&l.model!==w.model).map(l=>({l,...sim(w,l)})).sort((a,b)=>b.s-a.s)[0];return best&&best.why.length?'comme '+best.l.mname.split(' ').slice(0,3).join(' ')+' : '+best.why.slice(0,2).join(', '):''}
+function emptyHTML(){
+ const q=st.q.trim();
+ if(q){const any=new Set(W.filter(matchQ).map(w=>w.model)).size;
+  if(any)return `<p class="empty">${any} modèle${any>1?'s':''} correspond${any>1?'ent':''} à « ${esc(q)} », mais pas aux filtres actuels (budget, bracelet, style…). <button class="btn" data-reset style="margin-top:10px">Afficher sans filtres</button></p>`;
+  const k=bkey(q);const B=LS&&LS.brands&&LS.brands[k];
+  if(B){const it=lsItems(B);return `<p class="empty">« ${esc(q)} » : ${it.length} annonce${it.length>1?'s':''} Vinted et Leboncoin à ${st.max} € maximum, relevée${it.length>1?'s':''} le ${ldate(B.updated)}. Touchez une annonce pour l'ouvrir.</p>`+it.map(lcard).join('')}
+  if(LIVE){const asked=P.req.some(r=>bkey(r.q)===k);
+   if(!HOOK.tok())return `<p class="empty">« ${esc(q)} » n'est pas encore dans le catalogue. Pour que la recherche d'annonces se lance toute seule, activez une fois la synchronisation GitHub dans <a href="#liste">Ma liste</a>.</p>`;
+   return `<div class="empty pending">${k.length<3?'':'<span class="spin"></span>'}<p style="margin:0">${k.length<3?'Tapez au moins 3 lettres.':asked?`Recherche des montres mécaniques « ${esc(q)} » sur Vinted et Leboncoin en cours : les annonces apparaissent ici dans quelques secondes.${etatTxt()}`:`Recherche de « ${esc(q)} »…`}</p></div>`}
+  const asked=P.req.some(r=>norm(r.q)===norm(q));return `<div class="empty"><p style="margin:0 0 10px">« ${esc(q)} » n'est pas encore dans le catalogue (marques présentes : ${BRANDS.map(esc).join(', ')}).</p>${asked?'<p style="margin:0"><b>Demande enregistrée.</b> Claude ajoutera ses modèles mécaniques ronds avec photos et prix ; vous les retrouverez ici.</p>':`<button class="btn red" data-askbrand="${esc(q)}">Ajouter « ${esc(q)} » au catalogue</button>`}</div>`}
+ return '<p class="empty">Aucune montre ne correspond. Montez le budget, passez en occasion ou élargissez le style.</p>'}
+const gridHTML=()=>{const L=filtered();const n=document.getElementById('nres');if(n)n.textContent=resLabel(L);return L.length?L.map((w,i)=>card(w,i<12?whyFor(w):'')).join(''):emptyHTML()};
+const resLabel=L=>`${L.length} modèle${L.length>1?'s':''}${st.q.trim()?' pour « '+st.q.trim()+' »':''}`;
+function recoHTML(){const pf=profile();return st.reco.map(id=>BY[id]).filter(Boolean).map(w=>{let why='';if(P.likes.length){const best=P.likes.map(l=>BY[l]).filter(Boolean).map(l=>({l,...sim(w,l)})).sort((a,b)=>b.s-a.s)[0];if(best&&best.why.length)why='comme '+best.l.mname.split(' ').slice(0,3).join(' ')+' : '+best.why.slice(0,2).join(', ')}return card(w,why)}).join('')}
+
+function home(){
+ const tc=tasteChips();const nl=P.likes.length;
+ app.innerHTML=`<div class="band">${nav('home')}<p class="lede">${NM} modèles de montres mécaniques rondes (${W.length} coloris), dont ${new Set(W.filter(w=>w.strap==='cuir').map(w=>w.model)).size} sur cuir. Likez celles qui vous plaisent : la sélection « Pour vous » s'adapte, et l'œil les garde dans votre liste avec leur prix.</p></div>
+ <section class="band" style="padding-top:0"><div class="sec-h"><div><h2>Pour vous</h2>
+ ${nl?`<div class="taste"><span class="brand" style="align-self:center">D'après vos ${nl} like${nl>1?'s':''} :</span>${tc.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'<span class="brand">likez-en encore quelques-unes</span>'}</div>`:`<p class="lede" style="margin-top:4px">Tout le catalogue, dans un ordre varié. Appuyez sur ♥ : l'ordre suit ensuite vos goûts.</p>`}</div>
+ <button class="btn red" data-refresh>Actualiser</button></div>
+ <div class="filters"><label class="search" for="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="Marque, modèle, référence… (ex. Seagull, Bambino)" value="${esc(st.q)}" autocomplete="off"><button data-clearq aria-label="Effacer" ${st.q?'':'hidden'}>×</button></label><span class="brand" id="nres"></span></div>
+ <div class="filters"><div class="seg" role="group" aria-label="Bracelet">${[['cuir','Cuir'],['tous','Tous bracelets']].map(([v,l])=>`<button data-strap="${v}" aria-pressed="${st.strap===v}">${l}</button>`).join('')}</div>
+ <div class="seg"><button data-vis aria-pressed="${st.vis}">Mouvement visible</button></div>
+ <div class="seg" role="group" aria-label="Style">${STY.map(s=>`<button data-style="${s}" aria-pressed="${st.style===s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div>
+ <div class="seg" role="group" aria-label="État">${['occasion','neuf'].map(m=>`<button data-mode="${m}" aria-pressed="${st.mode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
+ <label class="range" for="max">Budget <input id="max" type="range" min="80" max="400" step="10" value="${st.max}"><output>${st.max} €</output></label>
+ <label class="range" for="sort">Tri <select id="sort"><option value="reco" ${st.sort==='reco'?'selected':''}>Pour vous</option><option value="prix" ${st.sort==='prix'?'selected':''}>Prix croissant</option></select></label></div>
+ <div id="disc">${discHTML()}</div><div class="grid" id="grid">${gridHTML()}</div>
+ <p class="note">Occasion : estimation à partir des prix habituels sur Vinted, Leboncoin et eBay (environ 55 à 62 % du neuf selon la marque). Neuf : prix des boutiques officielles (États-Unis pour Orient, Timex et Seagull ; Meranom pour Vostok) convertis au taux BCE (1 € = ${FX.toFixed(4)} $). Photos : Orient, Timex, Seagull, Seiko, Meranom.</p></section>`;
+}
+
+function afterHome(){const n=document.getElementById('nres');if(n)n.textContent=resLabel(filtered())}
+function chart(w){
+ const d=PR[w.id];const pts=(d&&d.pts||[]).map(p=>({t:new Date(p[0]+'T12:00:00'),v:p[1]/FX,ref:p[2]?p[2]/FX:null}));
+ const days={'1J':1,'1S':7,'1M':30,'3M':91,'1A':365}[st.range];
+ const now=new Date();const from=new Date(now-days*864e5);
+ const inR=pts.filter(p=>p.t>=from);const prev=pts.filter(p=>p.t<from).pop();
+ const S=prev?[{t:from,v:prev.v,ref:prev.ref},...inR]:inR;
+ return {S,from,now,all:pts};
+}
+function drawChart(w){
+ const box=document.getElementById('fig');if(!box)return;
+ const {S,from,now,all}=chart(w);
+ const Wd=box.clientWidth,H=box.clientHeight,ml=8,mr=58,mt=14,mb=24;
+ const stats=document.getElementById('hstats'),note=document.getElementById('hnote');
+ if(!S.length){box.innerHTML='<p class="hnote" style="padding-top:70px;text-align:center">Pas encore de relevé pour cette montre.</p>';stats.innerHTML='';return}
+ const end={t:now,v:S[S.length-1].v};const L=[...S,end];
+ const vals=L.map(p=>p.v).concat(S.map(p=>p.ref).filter(Boolean));let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<lo*.08){const m=(hi+lo)/2;lo=m*.94;hi=m*1.06}
+ const x=t=>ml+(t-from)/(now-from)*(Wd-ml-mr),y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+ let path='';L.forEach((p,i)=>{const X=x(p.t),Y=y(p.v);path+=i?`H${X.toFixed(1)}V${Y.toFixed(1)}`:`M${X.toFixed(1)},${Y.toFixed(1)}`});
+ const ref=S[S.length-1].ref;
+ const ticks=[lo,(lo+hi)/2,hi];
+ const df=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+ box.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" aria-label="Historique du prix">
+ ${ticks.map(v=>`<line x1="${ml}" x2="${Wd-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${Wd-mr+6}" y="${y(v)+4}">${fmt(v)}</text>`).join('')}
+ ${ref?`<line x1="${ml}" x2="${Wd-mr}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="${ml+4}" y="${y(ref)-6}">prix conseillé ${fmt(ref)}</text>`:''}
+ <path d="${path}V${H-mb}H${x(L[0].t)}Z" fill="var(--red)" opacity=".08"/>
+ <path d="${path}" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+ ${S.filter(p=>p.t>=from).map(p=>`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="3.5" fill="var(--red)"/>`).join('')}
+ <text x="${ml}" y="${H-6}">${df(from)}</text><text x="${Wd-mr}" y="${H-6}" text-anchor="end">aujourd'hui</text></svg>`;
+ const vs=S.map(p=>p.v);const ch=(vs[vs.length-1]-vs[0])/vs[0];
+ stats.innerHTML=`<div>Plus bas<b>${fmt(Math.min(...vs))}</b></div><div>Plus haut<b>${fmt(Math.max(...vs))}</b></div><div>Variation<b class="${ch>0?'up':ch<0?'down':''}">${ch?(ch>0?'+':'')+(ch*100).toFixed(1)+' %':'stable'}</b></div>`;
+ const first=all[0];const span=(now-first.t)/864e5;
+ note.textContent=span<({'1J':1,'1S':7,'1M':30,'3M':91,'1A':365}[st.range])?`Prix suivi depuis le ${first.t.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} : la courbe s'allonge à chaque relevé quotidien.`:'Relevé une fois par jour sur la boutique officielle (via GitHub).';
+}
+
+const SQ={'orient-bambino-oh':'orient bambino open heart','orient-ra-ag0019b30b':'orient bambino open heart','orient-ra-ac0f06l30b':'orient symphony','orient-kamasu':'orient kamasu','orient-tac00001b0':'orient bambino','seagull-1963a':'seagull 1963','seiko-5-sports':'seiko 5 sports','seiko-srpg27':'seiko 5 sports field','vostok-amphibia-scuba':'vostok amphibia','vostok-amphibia-420':'vostok amphibia','timex-tw2r47900':'timex marlin','timex-tw6a28700':'timex marlin california','timex-tw2y71800':'timex mk1 automatic','timex-twh6z6310':'timex marlin automatic','timex-marlin-auto':'timex marlin automatic','timex-twh6z5710':'timex navi automatic','timex-twh6z8210':'timex waterbury automatic','timex-twh6z6710':'timex waterbury automatic'};
+const sq=w=>SQ[w.model]||(w.brand==='Orient'&&/bambino/i.test(w.mname)?'orient bambino':w.brand==='Seagull'?'seagull automatique':bkey(w.brand+' '+w.mname.replace(/version \d+|\d+ ?mm/ig,'')));
+let STORE={queries:{},items:{}},ETAT={};
+const pertinent=(x,b)=>{const t=bkey(x.t);return bkey(b).split(' ').every(m=>t.includes(m))};
+function construireLS(){const L={brands:{},models:{}};const de=q=>{const r=STORE.queries[q];if(!r)return null;const items=r.ids.map(id=>STORE.items[id]).filter(Boolean).map(x=>({...x,src:x.src||(x.site==='vinted'?'Vinted':'Leboncoin')}));const up=Object.values(r.lu||{}).sort().pop();return {updated:up,lu:r.lu||{},items}};
+ for(const m in MOD){const w=MOD[m][0];const o=de(bkey(sq(w)));if(o)L.models[m]={...o,items:o.items.filter(x=>pertinent(x,w.brand.split(' ')[0]))}}
+ for(const r of P.req){const o=de(bkey(r.q+' automatique'));if(o)L.brands[bkey(r.q)]={...o,q:r.q,items:o.items.filter(x=>pertinent(x,r.q.split(' ')[0]))}}
+ LS=L}
+const quandLu=s=>s?new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function etatTxt(){const v=[];for(const [s,n] of [['vinted','Vinted'],['lbc','Leboncoin']])if(ETAT[s]&&ETAT[s].niveau==='verif')v.push(` ${n} demande une vérification : ouvrez l'onglet ${n} en haut pour la faire.`);return v.join('')}
+function ebayHTML(w){const q=sq(w);const M=LS&&LS.models&&LS.models[w.model];const it=M?lsItems(M).slice(0,12):[];
+ const lu=s=>M&&M.lu[s]?'lu '+quandLu(M.lu[s]):(ETAT[s]&&ETAT[s].niveau==='charge'?'lecture…':'pas encore lu');
+ return `<div id="ann" style="flex-basis:100%"><h3>Annonces Vinted et Leboncoin à ${st.max} € max</h3>
+ <p class="hnote">Recherche « ${esc(q)} » · Vinted ${lu('vinted')} · Leboncoin ${lu('lbc')}.${etatTxt()}</p>
+ ${it.length?`<div class="lrow">${it.map(lcard).join('')}</div>`:`<p class="hnote">${M?'Aucune annonce sous ce prix pour l\'instant.':'Lecture des annonces en cours…'}</p>`}
+ <div class="row"><button class="btn" data-mkt="${esc(q)}">Actualiser les annonces</button><button class="btn" data-voir="vinted" data-mq="${esc(q)}">Ouvrir sur Vinted</button><button class="btn" data-voir="lbc" data-mq="${esc(q)}">Ouvrir sur Leboncoin</button></div></div>`}
+const DISC=['tissot automatique','hamilton automatique','lip automatique','citizen automatique','bulova automatique','yema automatique','certina automatique','mido automatique','fossil automatique','swatch sistem51','raketa montre','poljot montre','slava automatique','pobeda montre','sturmanskie','zodiac automatique','dugena automatique','festina automatique','pierre lannier automatique','herbelin automatique','edox automatique','oris automatique','junghans automatique','sekonda automatique','montre mecanique vintage','montre automatique vintage'];
+let discI=0;try{discI=+localStorage.getItem('mw-disc')||0}catch(e){}
+const discGarde=x=>!BRANDS.some(b=>bkey(x.t).includes(bkey(b)));
+function discHTML(){if(st.q.trim())return '';const pf=profile();const mots=Object.entries(pf).filter(([k,v])=>v>.2&&/^(color|strap|style):/.test(k)).map(([k])=>k.split(':')[1]);
+ const lus=DISC.filter(q=>STORE.queries[bkey(q)]);if(!lus.length)return window.montres?`<p class="hnote" style="margin:0 0 14px">« Actualiser » cherche aussi d'autres marques sur Vinted et Leboncoin (Tissot, Hamilton, Lip, Raketa…).</p>`:'';
+ let it=[];const vu=new Set();for(const q of lus)for(const id of STORE.queries[bkey(q)].ids){const x=STORE.items[id];if(x&&!vu.has(id)&&x.p<=st.max&&discGarde(x)){vu.add(id);it.push({...x,src:x.site==='vinted'?'Vinted':'Leboncoin',q})}}
+ const sc=x=>(x.n?2:0)+mots.filter(m=>bkey(x.t).includes(bkey(m))).length+Date.parse(x.first)/1e13;
+ it=it.filter(x=>!P.nope.includes(x.id)).sort((a,b)=>sc(b)-sc(a)).slice(0,12);
+ if(!it.length)return `<p class="hnote" style="margin:0 0 14px">Recherche d'autres marques en cours sur Vinted et Leboncoin…</p>`;
+ return `<h3>Découvertes sur Vinted et Leboncoin</h3><p class="hnote" style="margin:4px 0 0">D'autres marques, à ${st.max} € max : ${[...new Set(it.map(x=>x.q))].slice(0,6).map(esc).join(', ')}. Chaque « Actualiser » en cherche de nouvelles.</p><div class="lrow" style="margin-bottom:22px">${it.map(lcard).join('')}</div>`}
+function decouvrir(){if(!window.montres)return;for(let k=0;k<2;k++){const q=DISC[(discI+k)%DISC.length];window.montres.chercher('vinted',q,st.max);window.montres.chercher('lbc',q,st.max)}discI=(discI+2)%DISC.length;try{localStorage.setItem('mw-disc',discI)}catch(e){}const d=document.getElementById('disc');if(d)d.innerHTML=discHTML()}
+function majAnn(){const dc=document.getElementById('disc');if(dc)dc.innerHTML=discHTML();const h=location.hash.slice(1);const w=h.startsWith('m-')&&BY[h.slice(2)];const a=document.getElementById('ann');if(w&&a){const d=document.createElement('div');d.innerHTML=ebayHTML(w);a.replaceWith(d.firstElementChild)}else if(!w){const g=document.getElementById('grid');if(g&&st.q.trim())g.innerHTML=gridHTML()}}
+function chercherModele(){const h=location.hash.slice(1);const w=h.startsWith('m-')&&BY[h.slice(2)];if(w&&window.montres){window.montres.chercher('vinted',sq(w),st.max);window.montres.chercher('lbc',sq(w),st.max)}}
+if(window.montres){
+ window.montres.store().then(s=>{if(s){STORE=s;construireLS();majAnn()}});
+ window.montres.etat().then(e=>{ETAT=e||{};majAnn()});
+ window.montres.surStore(s=>{STORE=s;construireLS();majAnn()});
+ window.montres.surEtat(e=>{ETAT=e||{};majAnn()});
+ window.addEventListener('hashchange',chercherModele);setTimeout(chercherModele,500);
+ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-refresh'))decouvrir();
+  if(b.dataset.mkt){window.montres.chercher('vinted',b.dataset.mkt,st.max,{force:true});window.montres.chercher('lbc',b.dataset.mkt,st.max,{force:true});toast('Lecture des annonces lancée')}
+  if(b.dataset.voir)window.montres.chercher(b.dataset.voir,b.dataset.mq,st.max,{force:true,montrer:true})});
+}
+
+function detail(w){
+ const seen=new Set([w.model]);const others=W.filter(x=>x.model!==w.model&&!P.nope.includes(x.id)).map(x=>({x,...sim(w,x)})).sort((a,b)=>b.s-a.s).filter(o=>!seen.has(o.x.model)&&seen.add(o.x.model)).slice(0,8);const V=vars(w);
+ const q=encodeURIComponent((w.brand+' '+(w.mname.split(' ').slice(0,2).join(' '))).toLowerCase());
+ const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);
+ const nn=newNow(w),d=PR[w.id],last=d&&d.pts&&d.pts.length?d.pts[d.pts.length-1]:null,refU=last?last[2]:w.usdRef;
+ const rows=[['Référence',w.ref],['Diamètre',w.d+' mm'],['Mouvement',w.mvt],['Remontage',w.type],['Étanchéité',w.wr],['Verre',w.glass],['Complication',w.comp],['Cadran',w.color],['Index',w.num],['Boîtier',w.case],['Bracelet',w.strap],['Mouvement visible',w.vis==='tb'?'côté cadran (cœur ouvert) et par le fond transparent':w.vis==='t'?'côté cadran (cœur ouvert)':w.vis==='b'?'par le fond transparent':'non (fond plein ou non photographié)']];
+ app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
+ <div class="det"><div class="gal"><div class="strip" id="strip" tabindex="0" aria-label="Photos">${Array.from({length:w.n},(_,i)=>`<img src="${img(w,i+1)}" alt="${esc(fullName(w))} photo ${i+1}">`).join('')}</div>
+ <div class="galnav"><button class="arrow" data-g="-1" aria-label="Photo précédente">‹</button><div class="thumbs">${Array.from({length:w.n},(_,i)=>`<img src="${img(w,i+1)}" alt="" data-go="${i}" class="${i?'':'on'}">`).join('')}</div><span class="counter" id="ctr">1 / ${w.n}</span><button class="arrow" data-g="1" aria-label="Photo suivante">›</button></div></div>
+ <div><span class="brand">${esc(w.brand)} · ${esc(w.ref)}</span><h1 style="font-size:clamp(30px,4.2vw,44px)">${esc(w.mname)}</h1>${V.length>1?`<p class="lede" style="margin-top:4px">Cadran ${esc(w.cname)}</p>`:''}
+ <div class="chips" style="margin-top:10px"><span class="chip ${w.style==='chrono'?'red':''}">${esc(w.style)}</span><span class="chip">${esc(w.type)}</span><span class="chip">${w.d} mm</span><span class="chip">bracelet ${w.strap}</span></div>
+ ${V.length>1?`<h3 style="margin-top:16px">Voir dans les ${V.length} coloris</h3><div class="cols" role="group" aria-label="Coloris">${V.map(v=>{const n=newNow(v);return `<button class="col ${v.id===w.id?'on':''}" data-var="${v.id}" aria-pressed="${v.id===w.id}"><img src="${img(v,1)}" alt="" loading="lazy"><b style="--c:${v.hex}"><i></i>${esc(v.cname)}</b><span>${n?fmt(n)+' neuf':v.usedE[0]+'–'+v.usedE[1]+' € occ.'}</span></button>`}).join('')}</div>`:''}
+ <div class="row"><button class="btn ${liked?'red':''}" data-like="${w.id}" aria-pressed="${liked}">${liked?'♥ Likée':'♡ J\'aime'}</button><button class="btn ${watched?'main':''}" data-watch="${w.id}" aria-pressed="${watched}">${watched?'Dans ma liste':'+ Garder un œil'}</button><button class="btn" data-nope="${w.id}">${P.nope.includes(w.id)?'Remettre':'Pas pour moi'}</button></div>
+ <div class="prices"><div class="pbox"><span>Occasion (estimation)</span><b>${w.usedE[0]}–${w.usedE[1]} €</b><span>${w.usedE[0]<=200?'dans le budget':'au-dessus de 200 €'}</span></div>
+ <div class="pbox"><span>Neuf, boutique officielle</span><b>${nn?fmt(nn):`${w.newRange[0]}–${w.newRange[1]} €`}</b><span>${nn?`${usdNow(w)} $${refU&&refU>usdNow(w)?` · <s>${refU} $</s>`:''}`:'prix public habituel'}</span></div></div>
+ <div class="hist"><div class="hist-h"><h3>Historique du prix neuf</h3><div class="seg" role="group" aria-label="Période">${['1J','1S','1M','3M','1A'].map(r=>`<button data-range="${r}" aria-pressed="${st.range===r}">${{'1J':'1 jour','1S':'1 sem.','1M':'1 mois','3M':'3 mois','1A':'1 an'}[r]}</button>`).join('')}</div></div>
+ ${w.track?`<div class="fig" id="fig"></div><div class="hstats" id="hstats"></div><p class="hnote" id="hnote"></p>`:`<p class="hnote">Pas de boutique officielle lisible automatiquement pour cette montre : son prix n'est pas suivi.</p>`}</div>
+ <div class="row">${ebayHTML(w)}<a class="btn" href="${esc(w.url)}" target="_blank" rel="noopener">Boutique officielle</a></div>
+ <div class="scroll"><table class="spec">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></div></div>
+ <section class="sim"><h2>Design similaire</h2><p>Autres modèles : même style, couleur de cadran, complication, index et taille proche.</p>
+ <div class="grid">${others.map(o=>card(o.x,o.why.join(' · ')||'alternative')).join('')}</div></section></div>`;
+ const s=document.getElementById('strip'),ctr=document.getElementById('ctr');
+ const go=i=>{i=Math.max(0,Math.min(w.n-1,i));s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})};
+ const cur=()=>Math.round(s.scrollLeft/s.clientWidth);
+ s.addEventListener('scroll',()=>{const i=cur();ctr.textContent=`${i+1} / ${w.n}`;app.querySelectorAll('[data-go]').forEach(t=>t.classList.toggle('on',+t.dataset.go===i))},{passive:true});
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(cur()+ +b.dataset.g));
+ app.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(+t.dataset.go));
+ s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}};
+ drawChart(w);
+}
+
+function spark(w){const d=PR[w.id];const pts=d&&d.pts||[];if(pts.length<2)return '<span class="brand">—</span>';const v=pts.slice(-60).map(p=>p[1]);const lo=Math.min(...v),hi=Math.max(...v)||1;const r=hi-lo||1;return `<svg class="spark" viewBox="0 0 90 30">${'<polyline fill="none" stroke="var(--red)" stroke-width="2" points="'+v.map((x,i)=>`${(i/(v.length-1)*88+1).toFixed(1)},${(28-(x-lo)/r*26).toFixed(1)}`).join(' ')+'"/>'}</svg>`}
+function liste(){
+ const wl=P.watch.filter(x=>BY[x.id]);const lk=P.likes.map(id=>BY[id]).filter(Boolean);
+ const tab=st.listTab;
+ app.innerHTML=`<div class="band">${nav('liste')}</div><section class="band" style="padding-top:0">
+ <div class="filters"><div class="seg" role="group" aria-label="Liste">${[['watch',`À surveiller (${wl.length})`],['likes',`Mes likes (${lk.length})`]].map(([v,l])=>`<button data-tab="${v}" aria-pressed="${tab===v}">${l}</button>`).join('')}</div></div>
+ ${tab==='watch'?(wl.length?`<div class="scroll"><table class="wl"><thead><tr><th></th><th>Montre</th><th>Neuf</th><th class="hide-s">À l'ajout</th><th>Évolution</th><th class="hide-s">Occasion</th><th class="hide-s">Tendance</th><th></th></tr></thead><tbody>
+ ${wl.map(x=>{const w=BY[x.id];const nn=newNow(w);const ch=nn&&x.e?Math.round((nn-x.e)/x.e*1000)/1000:null;return `<tr><td><a href="#m-${w.id}"><img src="${img(w,1)}" alt=""></a></td><td class="nm"><a href="#m-${w.id}"><span class="brand">${esc(w.brand)}</span><br><b>${esc(fullName(w))}</b></a></td><td>${nn?fmt(nn):'—'}</td><td class="hide-s">${x.e?fmt(x.e):'—'}<br><span class="brand">${new Date(x.t).toLocaleDateString('fr-FR')}</span></td><td class="${ch>0?'up':ch<0?'down':''}">${ch===null?'—':ch?(ch>0?'+':'')+(ch*100).toFixed(1)+' %':'stable'}</td><td class="hide-s">${w.usedE[0]}–${w.usedE[1]} €</td><td class="hide-s">${spark(w)}</td><td><button class="btn" data-watch="${w.id}">Retirer</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Votre liste est vide. Touchez l\'œil sur une montre pour suivre son prix ici.</p>')
+ :(lk.length?`<div class="taste" style="margin-bottom:16px"><span class="brand" style="align-self:center">Votre profil :</span>${tasteChips().map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="grid">${lk.map(w=>card(w)).join('')}</div>`:'<p class="empty">Aucun like pour l\'instant. Le cœur sur une montre l\'ajoute ici et affine vos suggestions.</p>')}
+ ${P.req.length?`<p class="note">Marques demandées à Claude : ${P.req.map(r=>`<span class="chip">${esc(r.q)}</span>`).join(' ')}</p>`:''}
+ ${P.nope.length?`<p class="note">${P.nope.length} montre${P.nope.length>1?'s':''} masquée${P.nope.length>1?'s':''} (« Pas pour moi »). <button class="nope" data-unnope style="display:inline">Tout réafficher</button></p>`:''}
+ ${syncHTML()}</section>`;
+}
+
+function route(){const h=location.hash.slice(1);const w=h.startsWith('m-')&&BY[h.slice(2)];if(w)detail(w);else if(h==='liste')liste();else{home();afterHome()}}
+function rerender(keep){const y=scrollY;route();if(keep)scrollTo(0,y)}
+let toastT;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2200)}
+
+function toggle(arr,id){const i=arr.indexOf(id);if(i<0){arr.push(id);return true}arr.splice(i,1);return false}
+app.addEventListener('click',e=>{
+ const t=e.target;const b=t.closest('button,[data-sw]');
+ if(b&&b.dataset.sw){const c=b.closest('.card');c.querySelector('[data-main]').src=b.src;c.querySelectorAll('[data-sw]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b&&b.dataset.var){const v=BY[b.dataset.var];const c=b.closest('.card');if(c){const tmp=document.createElement('div');tmp.innerHTML=card(v,c.dataset.why);const n=tmp.firstElementChild;c.replaceWith(n);n.querySelector(`[data-var="${v.id}"]`)?.focus();return}const y=scrollY;history.replaceState(null,'','#m-'+v.id);route();scrollTo(0,y);return}
+ if(b&&b.dataset.askbrand){const q=b.dataset.askbrand.trim();if(!P.req.some(r=>norm(r.q)===norm(q)))P.req.push({q,t:new Date().toISOString()});persist();toast('Demande enregistrée pour Claude');document.getElementById('grid').innerHTML=gridHTML();return}
+ if(b&&b.dataset.like){const on=toggle(P.likes,b.dataset.like);if(on)P.nope=P.nope.filter(x=>x!==b.dataset.like);persist();toast(on?'Ajoutée à vos likes : les suggestions vont s\'adapter':'Like retiré');rerender(true);return}
+ if(b&&b.dataset.watch){const id=b.dataset.watch;const i=P.watch.findIndex(x=>x.id===id);if(i<0){const w=BY[id];P.watch.push({id,t:new Date().toISOString(),e:newNow(w)?+newNow(w).toFixed(2):null});toast('Ajoutée à ma liste')}else{P.watch.splice(i,1);toast('Retirée de ma liste')}persist();rerender(true);return}
+ if(b&&b.dataset.nope){const on=toggle(P.nope,b.dataset.nope);if(on){P.likes=P.likes.filter(x=>x!==b.dataset.nope);st.reco=st.reco.filter(x=>x!==b.dataset.nope)}persist();toast(on?'Masquée : on vous en montrera moins comme ça':'Remise dans les suggestions');rerender(true);return}
+ if(b&&b.hasAttribute('data-unnope')){P.nope=[];persist();rerender(true);return}
+ if(b&&b.hasAttribute('data-refresh')){const vis=filtered();vis.slice(0,12).forEach(w=>st.seen.add(w.model));if(vis.filter(w=>!st.seen.has(w.model)).length<4)st.seen=new Set(vis.slice(0,12).map(w=>w.model));reshuffle();if(st.sort!=='reco'){st.sort='reco';return rerender(true)}document.getElementById('grid').innerHTML=gridHTML();toast(P.likes.length?'Nouvelle sélection selon vos goûts':'Nouvelle sélection');scrollTo({top:document.getElementById('grid').getBoundingClientRect().top+scrollY-160,behavior:'smooth'});return}
+ if(b&&b.hasAttribute('data-clearq')){st.q='';rerender(true);document.getElementById('q').focus();return}
+ if(b&&b.hasAttribute('data-reset')){Object.assign(st,{strap:'tous',style:'tous',mode:'occasion',max:Math.max(st.max,200),vis:false});return rerender(true)}
+ if(b&&b.hasAttribute('data-vis')){st.vis=!st.vis;return rerender(true)}
+ if(b&&b.dataset.strap){st.strap=b.dataset.strap;return rerender(true)}
+ if(b&&b.dataset.style){st.style=b.dataset.style;return rerender(true)}
+ if(b&&b.dataset.mode){st.mode=b.dataset.mode;return rerender(true)}
+ if(b&&b.dataset.tab){st.listTab=b.dataset.tab;return rerender(true)}
+ if(b&&b.dataset.range){st.range=b.dataset.range;app.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed',x===b));const w=BY[location.hash.slice(3)];if(w)drawChart(w);return}
+ if(t.closest('[data-home]')){history.length>1?history.back():(location.hash='');return}
+ if(b)return;
+ const c=t.closest('[data-open]');if(c)location.hash='m-'+c.dataset.open;
+});
+app.addEventListener('mouseover',e=>{const t=e.target;if(t.dataset&&t.dataset.sw){const c=t.closest('.card');c.querySelector('[data-main]').src=t.src;c.querySelectorAll('[data-sw]').forEach(x=>x.classList.toggle('on',x===t))}});
+app.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-open]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='m-'+c.dataset.open}});
+app.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;document.getElementById('grid').innerHTML=gridHTML();const c=app.querySelector('[data-clearq]');if(c)c.hidden=!st.q;if(LIVE){clearTimeout(reqT);reqT=setTimeout(()=>autoReq(st.q),1200)}return}if(e.target.id==='max'){st.max=+e.target.value;e.target.nextElementSibling.textContent=st.max+' €';document.getElementById('grid').innerHTML=gridHTML()}});
+app.addEventListener('change',e=>{if(e.target.id==='sort'){st.sort=e.target.value;document.getElementById('grid').innerHTML=gridHTML()}});
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>{const w=BY[location.hash.slice(3)];if(w&&document.getElementById('fig'))drawChart(w)});ro.observe(document.body);
+route();
+
+// ---------- GitHub ----------
+const GH={owner:'touftouf369',repo:'Montres',path:'data/prefs.json'};
+let ghTok=null;try{ghTok=localStorage.getItem('mw-gh-token')}catch(e){}
+let ghSha=null,ghState='',ghTimer=null;
+const ghApi=(o={})=>fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`+(o.method?'':'?t='+Date.now()),{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',...(ghTok?{Authorization:'Bearer '+ghTok}:{})}});
+const b64=s=>btoa(unescape(encodeURIComponent(s)));const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+function paintSync(){const el=document.getElementById('sync-state');if(el)el.textContent=ghState}
+function syncHTML(){return `<div class="hist" style="margin-top:26px"><h3>Synchronisation GitHub</h3>
+ <p class="hnote">Vos likes, « Pas pour moi » et votre liste sont enregistrés dans <a href="https://github.com/${GH.owner}/${GH.repo}/blob/main/data/prefs.json" target="_blank" rel="noopener">data/prefs.json</a> du dépôt ${GH.owner}/${GH.repo}, lisible par Claude. ${ghTok?'':'Sans jeton, cette page lit ce fichier mais n\'y écrit pas : vos changements restent dans ce navigateur.'}</p>
+ <p class="hnote" id="sync-state" role="status">${esc(ghState)}</p>
+ ${ghTok?`<div class="row"><button class="btn" data-ghsave>Enregistrer maintenant</button><button class="btn" data-ghout>Oublier le jeton sur cet appareil</button></div>`:`<form id="ghf" class="row"><label class="range" for="ghtok" style="flex:1;min-width:240px">Jeton <input id="ghtok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;font:16px Barlow,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px"></label><button class="btn main" type="submit">Activer l'enregistrement</button></form>`}</div>`}
+async function ghLoad(){
+ try{const r=await ghApi();if(!r.ok){ghState=r.status===404?'Fichier de likes absent du dépôt.':`Lecture GitHub impossible (${r.status}).`;paintSync();return false}
+  const j=await r.json();ghSha=j.sha;const d=JSON.parse(unb64(j.content));
+  if(d&&Array.isArray(d.likes)&&(d.likes.length||(d.watch||[]).length||(d.nope||[]).length)){P={likes:[...d.likes],nope:[...(d.nope||[])],watch:(d.watch||[]).map(x=>({...x})),req:(d.req||[]).map(x=>({...x}))};lsSet()}
+  ghState=ghTok?'Synchronisé avec GitHub.':'Lu depuis GitHub.';paintSync();return true}catch(e){ghState='GitHub injoignable (hors ligne ?).';paintSync();return false}
+}
+async function ghPut(){
+ const body={likes:P.likes,nope:P.nope,watch:P.watch,req:P.req,updated:new Date().toISOString()};
+ const put=()=>ghApi({method:'PUT',body:JSON.stringify({message:'Mise à jour des likes et de la liste',content:b64(JSON.stringify(body,null,1)+'\n'),...(ghSha?{sha:ghSha}:{})})});
+ let r=await put();
+ if(r.status===409||r.status===422){const g=await ghApi();if(g.ok){ghSha=(await g.json()).sha;r=await put()}}
+ if(r.ok){ghSha=(await r.json()).content.sha;ghState='Enregistré sur GitHub à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.'}
+ else ghState=r.status===401||r.status===403?'Jeton refusé par GitHub : vérifiez qu\'il a le droit « Contents : Read and write » sur ce dépôt.':`Échec de l'enregistrement (${r.status}).`;
+ paintSync();
+}
+function ghSave(){if(!ghTok)return;clearTimeout(ghTimer);ghState='Enregistrement…';paintSync();ghTimer=setTimeout(()=>ghPut().catch(()=>{ghState='Échec réseau.';paintSync()}),1500)}
+app.addEventListener('submit',async e=>{if(e.target.id!=='ghf')return;e.preventDefault();const v=document.getElementById('ghtok').value.trim();if(!v)return;ghTok=v;try{localStorage.setItem('mw-gh-token',v)}catch(err){}
+ const local={...P};await ghLoad();if(!P.likes.length&&!P.watch.length&&(local.likes.length||local.watch.length))P=local;rerender(true);ghSave()});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-ghout')){ghTok=null;try{localStorage.removeItem('mw-gh-token')}catch(err){}ghState='Jeton oublié sur cet appareil.';rerender(true)}if(b.hasAttribute('data-ghsave'))ghSave()});
+HOOK.tok=()=>true;
+HOOK.load=async()=>false;
+(async()=>{
+ if(await HOOK.load())rerender(true);
+ try{const r=await fetch('https://touftouf369.github.io/Montres/data/prices.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();if(d.prices)PR=d.prices;if(d.fx&&d.fx.length)FX=d.fx[d.fx.length-1][1];rerender(true)}}catch(e){}
+ if(await ghLoad()){st.reco=[];rerender(true)}
+ if(ghTok&&pendingReq().length)startPoll();
+})();
+}
+</script>
+
+</body></html>

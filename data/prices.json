@@ -1,0 +1,598 @@
+{
+ "fx": [
+  [
+   "2026-12-03",
+   1.0827
+  ]
+ ],
+ "prices": {
+  "orient-kamasu": {
+   "track": "shopify:www.orientwatchusa.com/ra-aa0004e39b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     375,
+     null,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0021l30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0021l30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     265.0,
+     415.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0022s30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0022s30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     265.0,
+     415.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0023e30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0023e30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     275.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0024l30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0024l30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     275.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0029e30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0029e30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0030l30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0030l30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0f06l30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0f06l30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     240.0,
+     325.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0m02b30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0m02b30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     430.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ac0m03s30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ac0m03s30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     430.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ag0002s30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ag0002s30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     455.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ag0005l30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ag0005l30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     455.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ag0019b30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ag0019b30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     270.0,
+     415.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ak0701s30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ak0701s30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     430.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ak0705r30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ak0705r30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     430.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ap0002s30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ap0002s30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     290.0,
+     450.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-ap0101b30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-ap0101b30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     310.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-bb0001e30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-bb0001e30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-ra-bb0002s30b": {
+   "track": "shopify:www.orientwatchusa.com/ra-bb0002s30b",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     295.0,
+     425.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac00001b0": {
+   "track": "shopify:www.orientwatchusa.com/tac00001b0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     270.0,
+     430.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac00008w0": {
+   "track": "shopify:www.orientwatchusa.com/tac00008w0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     255.0,
+     405.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac00009n0": {
+   "track": "shopify:www.orientwatchusa.com/tac00009n0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     255.0,
+     405.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac0000ca0": {
+   "track": "shopify:www.orientwatchusa.com/tac0000ca0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     255.0,
+     405.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac0000dd0": {
+   "track": "shopify:www.orientwatchusa.com/tac0000dd0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     255.0,
+     405.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac08002f0": {
+   "track": "shopify:www.orientwatchusa.com/tac08002f0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     270.0,
+     440.0,
+     true
+    ]
+   ]
+  },
+  "orient-tac08003a0": {
+   "track": "shopify:www.orientwatchusa.com/tac08003a0",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     260.0,
+     410.0,
+     true
+    ]
+   ]
+  },
+  "seagull-1963a": {
+   "track": "shopify:seagullwatchofficial.com/seagull-1963a",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     818.0,
+     null,
+     true
+    ]
+   ]
+  },
+  "seagull-6061": {
+   "track": "shopify:seagullwatchofficial.com/6061",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     139.0,
+     139.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6063": {
+   "track": "shopify:seagullwatchofficial.com/6063",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     199.0,
+     220.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6066": {
+   "track": "shopify:seagullwatchofficial.com/seagull-minimalist-three-hand-automatic-watch-6066",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     161.0,
+     124.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6075": {
+   "track": "shopify:seagullwatchofficial.com/6075",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     149.0,
+     124.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6080": {
+   "track": "shopify:seagullwatchofficial.com/6080",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     189.0,
+     166.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6157": {
+   "track": "shopify:seagullwatchofficial.com/6157",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     229.0,
+     225.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6161": {
+   "track": "shopify:seagullwatchofficial.com/seagull-bauhaus-small-second-horizon-sunburst-watch-6161",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     236.0,
+     null,
+     true
+    ]
+   ]
+  },
+  "seagull-6162": {
+   "track": "shopify:seagullwatchofficial.com/6162",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     274.0,
+     243.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6184": {
+   "track": "shopify:seagullwatchofficial.com/6184",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     174.0,
+     199.0,
+     true
+    ]
+   ]
+  },
+  "seagull-6201": {
+   "track": "shopify:seagullwatchofficial.com/seagull-bauhaus-small-second-automatic-watch-6201",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     236.0,
+     null,
+     true
+    ]
+   ]
+  },
+  "seagull-622": {
+   "track": "shopify:seagullwatchofficial.com/seagull-open-heart-day-date-skeleton-watch-622-624-625-626",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     139.0,
+     124.0,
+     true
+    ]
+   ]
+  },
+  "timex-tw2r47900": {
+   "track": "shopify:www.timex.com/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     259.0,
+     259.0,
+     true
+    ]
+   ]
+  },
+  "timex-tw2y54400": {
+   "track": "shopify:www.timex.com/marlin-automatic-40mm-leather-strap-watch-tw2y54400",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     224.25,
+     299.0,
+     true
+    ]
+   ]
+  },
+  "timex-tw2y71800": {
+   "track": "shopify:www.timex.com/timex-mk1-automatic-40mm-leather-strap-watch-tw2y71800",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     309.0,
+     309.0,
+     true
+    ]
+   ]
+  },
+  "timex-tw6a28700": {
+   "track": "shopify:www.timex.com/marlin-california-dial-limited-edition-34mm-leather-strap-watch-tw6a28700",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     299.0,
+     299.0,
+     true
+    ]
+   ]
+  },
+  "timex-twh6z5710": {
+   "track": "shopify:www.timex.com/navi-automatic-41mm-leather-strap-watch-twh6z5710",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     194.25,
+     259.0,
+     true
+    ]
+   ]
+  },
+  "timex-twh6z6310": {
+   "track": "shopify:www.timex.com/marlin-sub-dial-automatic-39mm-leather-strap-watch-twh6z6310",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     209.25,
+     279.0,
+     true
+    ]
+   ]
+  },
+  "timex-twh6z6710": {
+   "track": "shopify:www.timex.com/waterbury-traditional-automatic-39mm-leather-strap-watch-twh6z6710",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     194.25,
+     259.0,
+     true
+    ]
+   ]
+  },
+  "timex-twh6z8210": {
+   "track": "shopify:www.timex.com/waterbury-automatic-40mm-leather-strap-watch-twh6z8210",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     201.75,
+     269.0,
+     true
+    ]
+   ]
+  },
+  "timex-twh6z9010": {
+   "track": "shopify:www.timex.com/marlin-automatic-day-date-40mm-leather-strap-watch-twh6z9010",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     194.25,
+     259.0,
+     true
+    ]
+   ]
+  },
+  "vostok-amphibia-420": {
+   "track": "meranom:https://meranom.com/en/amphibian-classic/420/vostok-watch-amphibian-classic-420307.html",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     155.0,
+     186.0,
+     true
+    ]
+   ]
+  },
+  "vostok-amphibia-scuba": {
+   "track": "meranom:https://meranom.com/en/amphibian-classic/090/vostok-watch-amphibian-classic-090059m.html",
+   "cur": "USD",
+   "pts": [
+    [
+     "2026-12-03",
+     155.0,
+     186.0,
+     true
+    ]
+   ]
+  }
+ }
+}

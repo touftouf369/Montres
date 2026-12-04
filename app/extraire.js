@@ -1,0 +1,100 @@
+// Lecture des annonces affichées dans l'onglet Vinted ou Leboncoin.
+// Cette fonction est exécutée DANS la page (monde isolé) : elle ne lit que ce que la page affiche déjà.
+// Elle ne doit utiliser que le DOM (pas de require, pas de variables extérieures).
+function extraire() {
+  const host = location.hostname;
+  const site = /vinted\./.test(host) ? 'vinted' : /leboncoin\./.test(host) ? 'lbc' : null;
+  const out = { site, url: location.href, items: [], etat: 'ok' };
+  if (!site) return out;
+
+  const txt = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const prix = s => {
+    const m = String(s || '').replace(/ | /g, ' ').match(/(\d{1,3}(?:[ .]\d{3})*|\d+)(?:,(\d{1,2}))?\s*€/);
+    return m ? parseFloat(m[1].replace(/[ .]/g, '') + '.' + (m[2] || '0')) : null;
+  };
+  const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return ''; } };
+  const imgDe = el => {
+    const im = el && el.querySelector('img');
+    if (!im) return '';
+    const s = im.currentSrc || im.src || im.getAttribute('data-src') || '';
+    if (s && !s.startsWith('data:')) return abs(s);
+    const ss = im.getAttribute('srcset') || '';
+    return ss ? abs(ss.split(',')[0].trim().split(' ')[0]) : '';
+  };
+
+  // Vérification anti-robot ou page de blocage : on le signale, on ne la contourne pas.
+  const corps = txt(document.body && document.body.innerText).slice(0, 2000).toLowerCase();
+  if (document.querySelector('iframe[src*="captcha"], iframe[src*="datadome"], #challenge-form, [id*="captcha"]') ||
+      /captcha|vérifiez que vous êtes|verify you are human|accès temporairement restreint|access denied/.test(corps)) {
+    out.etat = 'verification';
+    return out;
+  }
+
+  const vus = new Set();
+  const ajouter = it => {
+    if (!it || !it.id || vus.has(it.id) || !it.t || !(it.p > 0) || !/^https:\/\//.test(it.u || '')) return;
+    vus.add(it.id);
+    out.items.push(it);
+  };
+
+  if (site === 'lbc') {
+    // 1. Données intégrées à la page par Leboncoin (__NEXT_DATA__)
+    try {
+      const nd = document.getElementById('__NEXT_DATA__');
+      if (nd) {
+        const pile = [JSON.parse(nd.textContent)];
+        let n = 0;
+        while (pile.length && n++ < 200000) {
+          const o = pile.pop();
+          if (!o || typeof o !== 'object') continue;
+          if (Array.isArray(o)) { for (const x of o) pile.push(x); continue; }
+          if (o.list_id && o.subject && (o.price || o.price_cents)) {
+            const p = Array.isArray(o.price) ? o.price[0] : (o.price_cents ? o.price_cents / 100 : o.price);
+            const im = o.images || {};
+            const etat = (o.attributes || []).find(a => /condition|etat/.test(a.key || ''));
+            ajouter({ id: 'lbc-' + o.list_id, t: txt(o.subject).slice(0, 140), p: Number(p), ship: null,
+              c: etat ? txt(etat.value_label || etat.value) : '',
+              img: (im.urls_large || im.urls || [])[0] || im.thumb_url || im.small_url || '',
+              u: o.url ? abs(o.url) : 'https://www.leboncoin.fr/ad/montres_bijoux/' + o.list_id, src: 'Leboncoin' });
+            continue;
+          }
+          for (const k in o) pile.push(o[k]);
+        }
+      }
+    } catch (e) {}
+    // 2. Cartes visibles (si les données intégrées manquent)
+    if (!out.items.length) {
+      document.querySelectorAll('a[href*="/ad/"]').forEach(a => {
+        const m = a.getAttribute('href').match(/\/(\d{6,})(?:\.htm)?/);
+        if (!m) return;
+        const carte = a.closest('article, li, [data-qa-id="aditem_container"]') || a;
+        const titre = txt((carte.querySelector('[data-qa-id="aditem_title"], h2, h3, p[title]') || {}).textContent || a.title || a.getAttribute('aria-label'));
+        ajouter({ id: 'lbc-' + m[1], t: titre.slice(0, 140), p: prix((carte.querySelector('[data-qa-id="aditem_price"], [data-test-id="price"]') || carte).textContent),
+          ship: null, c: '', img: imgDe(carte), u: abs(a.getAttribute('href')), src: 'Leboncoin' });
+      });
+    }
+  }
+
+  if (site === 'vinted') {
+    document.querySelectorAll('a[href*="/items/"]').forEach(a => {
+      const m = a.getAttribute('href').match(/\/items\/(\d+)/);
+      if (!m) return;
+      const carte = a.closest('[data-testid*="grid-item"], [data-testid*="item-box"], .feed-grid__item, .new-item-box__container') || a.parentElement || a;
+      // L'attribut title du lien Vinted ressemble à : « Montre Orient Bambino, marque: Orient, état: Très bon état, 120,00 €, … »
+      const info = txt(a.getAttribute('title') || a.getAttribute('aria-label') || '');
+      let titre = info.split(/, (?:marque|brand)\s*:/i)[0];
+      if (!titre || titre === info && /€/.test(titre)) {
+        titre = txt((carte.querySelector('[data-testid$="--description-title"], [data-testid$="--title"], h2, h3, p') || {}).textContent) || titre;
+      }
+      const etat = (info.match(/(?:état|condition)\s*:\s*([^,]+)/i) || [])[1] || '';
+      const marque = (info.match(/(?:marque|brand)\s*:\s*([^,]+)/i) || [])[1] || '';
+      const pTxt = (carte.querySelector('[data-testid$="--price-text"], [data-testid*="price"]') || {}).textContent || info || carte.textContent;
+      if (marque && !titre.toLowerCase().includes(marque.toLowerCase())) titre = marque + ' · ' + titre;
+      ajouter({ id: 'vinted-' + m[1], t: titre.slice(0, 140), p: prix(pTxt), ship: null, c: txt(etat), img: imgDe(carte),
+        u: abs(a.getAttribute('href')).split('?')[0], src: 'Vinted' });
+    });
+  }
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { extraire };
