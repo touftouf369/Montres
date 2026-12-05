@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "electron": "45.6.1",
-  "sha256": "158f0b77d3f9170d69e440c8c0519d581c9e16b669fef8b2bd320cab9b43734c",
-  "notes": "Annonces Vinted mieux lues (titre et prix complets), catégorie Montres uniquement, objets qui ne sont pas des montres écartés."
+  "sha256": "60e1f0150c436e8742b025e410ec40ded2cfe170725f77e7d94a477b5a410193",
+  "notes": "Version et état des mises à jour affichés dans la barre ; lecture Vinted corrigée ; objets qui ne sont pas des montres écartés."
 }

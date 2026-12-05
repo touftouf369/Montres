@@ -17,6 +17,8 @@ html,body{margin:0;height:56px;overflow:hidden;background:var(--bg);color:var(--
 .nav{display:flex;gap:4px;margin-left:6px}
 .nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:16px}
 .nav button:hover{border-color:var(--ink)}
+.ver{color:var(--mute);font-size:12px;white-space:nowrap;cursor:pointer;border:0;background:none;padding:0 4px}
+.ver:hover{color:var(--ink)}
 .majb{display:none;border:0;background:var(--red);color:#fff;border-radius:999px;padding:0 14px;height:34px;font:600 13px inherit;cursor:pointer;white-space:nowrap}
 .majb.on{display:inline-block}
 .etat{margin-left:auto;color:var(--mute);font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -29,6 +31,7 @@ html,body{margin:0;height:56px;overflow:hidden;background:var(--bg);color:var(--
 <button class="tab" role="tab" data-t="lbc" aria-selected="false"><span class="dot" id="d-lbc"></span>Leboncoin</button>
 <div class="nav" id="nav" hidden><button data-n="retour" title="Page précédente" aria-label="Page précédente">‹</button><button data-n="avant" title="Page suivante" aria-label="Page suivante">›</button><button data-n="recharger" title="Recharger" aria-label="Recharger">↻</button><button data-n="accueil" title="Accueil du site" aria-label="Accueil du site">⌂</button></div>
 <div class="etat" id="etat" role="status"></div>
+<button class="ver" id="ver" title="Cliquer pour chercher une mise à jour"></button>
 <button class="majb" id="majb" title="La nouvelle version est téléchargée et vérifiée">Mettre à jour</button>
 </div>
 <script>
@@ -47,7 +50,10 @@ window.barre.surOnglet(n=>{courant=n;peindre()});
 window.barre.surEtat(d=>{E=d;peindre()});
 window.barre.etat().then(d=>{E=d;peindre()});
 const mb=document.getElementById('majb');
-function peindreMaj(m){const on=m&&m.state==='prete';mb.classList.toggle('on',on);if(on){mb.textContent='Installer Montres '+m.version;mb.title=(m.notes||'Nouvelle version prête')+' (Montres redémarre en quelques secondes ; sinon elle s\'installera au prochain lancement)'}}
+const vb=document.getElementById('ver');let V='';window.barre.version().then(v=>{V=v;peindreMaj(null)});
+vb.onclick=()=>{vb.textContent='v'+V+' · vérification…';window.barre.verifierMaj()};
+const MTXT={uptodate:'à jour',telechargement:'téléchargement de la mise à jour…',prete:'mise à jour prête',full:'nouvelle version à retélécharger',erreur:'mise à jour impossible',off:''};
+function peindreMaj(m){if(m)window.__m=m;m=m||window.__m;vb.textContent='v'+V+(m&&MTXT[m.state]!==undefined&&MTXT[m.state]?' · '+MTXT[m.state]:'');vb.title=m&&m.raison?'Erreur : '+m.raison:'Cliquer pour chercher une mise à jour';if(!m)return;const on=m.state==='prete';mb.classList.toggle('on',on);if(on){mb.textContent='Installer Montres '+m.version;mb.title=(m.notes||'Nouvelle version prête')+' (Montres redémarre en quelques secondes ; sinon elle s\'installera au prochain lancement)'}}
 mb.onclick=()=>{mb.textContent='Installation…';window.barre.installerMaj()};
 window.barre.surMaj(peindreMaj);window.barre.maj().then(peindreMaj);
 </script></body></html>

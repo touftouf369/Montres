@@ -226,6 +226,7 @@ function installerAuDemarrage() {
 ipcMain.on('maj:installer', () => { if (maj.state === 'prete') { try { const p = JSON.parse(fs.readFileSync(pretFile(), 'utf8')); if (!installerMaj(p.file)) setMaj({ ...maj, state: 'erreur', raison: 'installation possible seulement sous Windows' }); } catch (e) {} } });
 ipcMain.on('maj:verifier', () => verifierMaj());
 ipcMain.handle('maj', () => maj);
+ipcMain.handle('version', () => app.getVersion());
 ipcMain.handle('etat', () => etat);
 
 app.whenReady().then(() => {

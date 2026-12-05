@@ -14,6 +14,8 @@ module.exports = (app, get) => {
     const { win } = get();
     const bouton = await win.webContents.executeJavaScript("(()=>{const b=document.getElementById('majb');return b.classList.contains('on')?b.textContent:'caché'})()");
     const dir = path.join(app.getPath('userData'), 'maj');
+    const ver = await win.webContents.executeJavaScript("document.getElementById('ver').textContent");
+    console.log('[test] version :', ver);
     console.log('[test] bouton :', bouton, '| fichiers :', fs.existsSync(dir) ? fs.readdirSync(dir) : 'aucun');
     app.quit();
   }, 9000);

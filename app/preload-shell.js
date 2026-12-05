@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('barre', {
   surOnglet: cb => ipcRenderer.on('onglet', (e, d) => cb(d)),
   maj: () => ipcRenderer.invoke('maj'),
   surMaj: cb => ipcRenderer.on('maj', (e, d) => cb(d)),
-  installerMaj: () => ipcRenderer.send('maj:installer')
+  installerMaj: () => ipcRenderer.send('maj:installer'),
+  version: () => ipcRenderer.invoke('version'),
+  verifierMaj: () => ipcRenderer.send('maj:verifier')
 });
