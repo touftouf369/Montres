@@ -52,7 +52,10 @@ function garder(item, max, q, catMontres) {
   if (/^(cadran|dial|mouvement|movement|bracelet|strap|boitier|case|lot) /.test(t)) return false;
   const motQ = norm(q).split(' ')[0];
   // Hors catégorie Montres, le titre doit dire que c'est une montre (« Hamilton » seul peut être une poussette ou un disque).
-  if (!MONTRE.some(m => t.includes(m)) && !(catMontres && (MARQUES.some(m => t.includes(m)) || (motQ && motQ.length > 2 && motQ !== 'montre' && t.includes(motQ))))) return false;
+  // Une montre se reconnaît à son titre (« montre », « automatique »…) ou, sur Vinted, à sa taille en millimètres (« 43–46 mm »).
+  // « Hamilton » seul peut être une poussette, un livre ou un disque.
+  const tailleMm = /\bmm\b/i.test(item.taille || '');
+  if (!MONTRE.some(m => t.includes(m)) && !tailleMm) return false;
   return !EXCLU.some(m => t.includes(m));
 }
 

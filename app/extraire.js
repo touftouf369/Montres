@@ -88,14 +88,14 @@ function extraire() {
       const morceaux = info.split(/, (?=(?:marque|brand|état|condition|taille|size)\s*:)/i);
       let titre = morceaux[0] || '';
       const champ = n => ((info.match(new RegExp('(?:' + n + ')\\s*:\\s*([^,]+)', 'i')) || [])[1] || '').trim();
-      const marque = champ('marque|brand'), etat = champ('état|condition');
+      const marque = champ('marque|brand'), etat = champ('état|condition'), taille = champ('taille|size');
       if (!titre || /€/.test(titre)) return;
       if (marque && !titre.toLowerCase().includes(marque.toLowerCase())) titre = marque + ' · ' + titre;
       // Prix de l'annonce : le premier montant après les champs (le second inclut les frais Vinted)
       const montants = info.slice(morceaux[0].length).match(/\d+(?:[.,]\d{1,2})?\s*€/g) || [];
       const p = montants.length ? prix(montants[0]) : prix((carte.querySelector('[data-testid$="--price-text"]') || carte).textContent);
       ajouter({ id: 'vinted-' + m[1], t: titre.slice(0, 140), p, ship: null, c: etat, img: imgDe(carte),
-        u: abs(a.getAttribute('href')).split('?')[0], src: 'Vinted' });
+        u: abs(a.getAttribute('href')).split('?')[0], src: 'Vinted', taille });
     });
   }
   return out;

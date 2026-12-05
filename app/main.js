@@ -20,7 +20,7 @@ let store = { queries: {}, items: {} };
 try { store = JSON.parse(fs.readFileSync(FICHIER(), 'utf8')); } catch (e) {}
 // Au démarrage, on retire les annonces enregistrées qui ne respectent plus les règles (ex. lues par une ancienne version).
 const qDe = {}; for (const [q, r] of Object.entries(store.queries || {})) for (const id of r.ids || []) qDe[id] = q;
-for (const [id, it] of Object.entries(store.items || {})) if (!M.garder(it, 1e6, qDe[id] || '', it.site === 'vinted')) delete store.items[id];
+for (const [id, it] of Object.entries(store.items || {})) if (!M.garder(it, 1e6, qDe[id] || '', it.catM === true)) delete store.items[id];
 for (const q of Object.values(store.queries || {})) q.ids = (q.ids || []).filter(id => store.items[id]);
 let tSave = null;
 function sauver() { clearTimeout(tSave); tSave = setTimeout(() => { try { fs.writeFileSync(FICHIER(), JSON.stringify(store)); } catch (e) {} }, 800); }
@@ -72,7 +72,7 @@ async function lire(site) {
   if (!res) return;
   if (res.etat === 'verification') { majEtat(site, 'Vérification demandée : ouvrez l\'onglet ' + M.SITES[site].nom, 'verif'); return; }
   const catM = /catalog(\[\]|%5B%5D)=(97|22)(&|$)/.test(url);
-  const items = (res.items || []).filter(it => M.garder(it, 1000, r.q, catM));
+  const items = (res.items || []).filter(it => M.garder(it, 1000, r.q, catM)).map(it => ({ ...it, catM }));
   const sig = r.q + '|' + items.map(i => i.id + ':' + i.p).join(',');
   if (signature[site] === sig) return;
   signature[site] = sig;
@@ -159,7 +159,9 @@ let maj = { state: 'idle' }, majJob = null;
 const sha = buf => crypto.createHash('sha256').update(buf).digest('hex');
 function setMaj(m) { maj = { ...m, at: Date.now() }; envoyer('maj', maj); }
 async function ghGet(nom) {
-  const urls = [`https://raw.githubusercontent.com/${DEPOT}/main/maj/${nom}?t=${Date.now()}`, `https://api.github.com/repos/${DEPOT}/contents/maj/${nom}?ref=main`];
+  // La fiche de version passe d'abord par l'API (pas de cache de 5 min), le zip par raw.githubusercontent.com.
+  const api = `https://api.github.com/repos/${DEPOT}/contents/maj/${nom}?ref=main`, raw = `https://raw.githubusercontent.com/${DEPOT}/main/maj/${nom}?t=${Date.now()}`;
+  const urls = nom === 'manifest.json' ? [api, raw] : [raw, api];
   let err;
   for (const u of urls) {
     try {
@@ -233,7 +235,9 @@ app.whenReady().then(() => {
   if (installerAuDemarrage()) return;
   creer();
   setTimeout(verifierMaj, 5000);
-  setInterval(verifierMaj, 6 * 3600e3);
+  // Puis toutes les heures, et quand vous revenez sur Montres si la dernière vérification date de plus de 20 min.
+  setInterval(verifierMaj, 3600e3);
+  win.on('focus', () => { if (!maj.at || Date.now() - maj.at > 20 * 60e3) verifierMaj(); });
   if (process.env.MONTRES_TEST) require(process.env.MONTRES_TEST === 'maj' ? './test/pilote-maj' : './test/pilote')(app, () => ({ win, vues, store, lire, demander, montrer }));
 });
 app.on('window-all-closed', () => app.quit());

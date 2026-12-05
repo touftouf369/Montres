@@ -23,6 +23,11 @@ test('objets qui ne sont pas des montres', () => {
   assert.ok(!M.garder({ id: 'r', t: 'Remontoir de montres automatique Klarstein', p: 150 }, 200, '', true));
   assert.ok(!M.garder({ id: 'c', t: 'Cadran Vintage Hamilton Selfwinding', p: 20 }, 200, '', true));
   assert.ok(M.garder({ id: 'h', t: 'Hamilton · montre Helveco automatique', p: 150 }, 200, 'hamilton automatique', false));
-  assert.ok(M.garder({ id: 'o', t: 'Orient Bambino', p: 120 }, 200, 'orient bambino', true));
-  assert.ok(!M.garder({ id: 'o2', t: 'Orient Bambino', p: 120 }, 200, 'orient bambino', false));
+  assert.ok(M.garder({ id: 'o', t: 'Orient Bambino', p: 120, taille: '40–42 mm' }, 200, 'orient bambino', true));
+  assert.ok(!M.garder({ id: 'o2', t: 'Orient Bambino', p: 120 }, 200, 'orient bambino', true));
+  assert.ok(!M.garder({ id: 'p2', t: 'poussette Hamilton by Yoop R1', p: 90 }, 200, 'hamilton automatique', true));
+});
+test('annonces enregistrées par une ancienne version (titre réduit à la marque, livres)', () => {
+  assert.ok(!M.garder({ id: 'a', t: 'Hamilton', p: 150 }, 1e6, 'hamilton automatique', undefined === true));
+  assert.ok(!M.garder({ id: 'b', t: 'Livre Le Cadavre Rieur - Anita Blake T2 | Laurell K. Hamilton', p: 1 }, 1e6, 'hamilton automatique', false));
 });
