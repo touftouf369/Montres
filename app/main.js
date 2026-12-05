@@ -66,7 +66,7 @@ async function lire(site) {
   if (!v || v.webContents.isDestroyed() || v.webContents.isLoading()) return;
   const url = v.webContents.getURL();
   const r = M.rechercheDeUrl(url);
-  if (!r || r.site !== site || !r.q) return;
+  if (!r || r.site !== site || !r.q) return lireFiche(site, v, url);
   let res;
   try { res = await v.webContents.executeJavaScriptInIsolatedWorld(1001, [{ code: '(' + extraire.toString() + ')()' }]); } catch (e) { return; }
   if (!res) return;
@@ -84,6 +84,24 @@ async function lire(site) {
   majEtat(site, `${items.length} annonce${items.length > 1 ? 's' : ''} lue${items.length > 1 ? 's' : ''} à ${h}` + (nouveaux ? ` · ${nouveaux} nouvelle${nouveaux > 1 ? 's' : ''}` : '') + (baisses ? ` · ${baisses} baisse${baisses > 1 ? 's' : ''}` : ''), 'ok');
 }
 
+// Page d'une annonce ouverte depuis une fiche : on garde ses photos, sa description et ses détails.
+async function lireFiche(site, v, url) {
+  if (!M.ficheDeUrl(url)) return;
+  let res;
+  try { res = await v.webContents.executeJavaScriptInIsolatedWorld(1001, [{ code: '(' + extraire.toString() + ')()' }]); } catch (e) { return; }
+  if (!res) return;
+  if (res.etat === 'verification') { majEtat(site, 'Vérification demandée : ouvrez l\'onglet ' + M.SITES[site].nom, 'verif'); return; }
+  const f = res.fiche, it = f && store.items[f.id];
+  if (!it || !(f.imgs.length || f.desc)) return;
+  const sig = f.id + '|' + f.imgs.length + '|' + f.desc.length + '|' + Object.keys(f.attrs).length;
+  if (signature[site] === sig) return;
+  signature[site] = sig;
+  store.items[f.id] = { ...it, imgs: f.imgs.length ? f.imgs : it.imgs, desc: f.desc || it.desc || '', attrs: { ...(it.attrs || {}), ...f.attrs }, fiche: new Date().toISOString(), ...(f.p > 0 && f.p <= it.p ? { p: f.p } : {}) };
+  sauver();
+  envoyer('store', store);
+  majEtat(site, 'Fiche de l\'annonce lue', 'ok');
+}
+
 // ---------- recherches demandées par le comparateur (une à la fois, espacées) ----------
 const file = { vinted: [], lbc: [] }, dernier = { vinted: 0, lbc: 0 }, enCours = { vinted: false, lbc: false };
 function demander(site, q, max, force) {
@@ -96,6 +114,15 @@ function demander(site, q, max, force) {
   file[site].push({ nq, q, max });
   pomper(site);
 }
+function demanderFiche(url) {
+  const site = M.siteDeUrl(url), id = M.ficheDeUrl(url);
+  if (!site || !id || !store.items[id]) return;
+  const it = store.items[id];
+  if (it.fiche && Date.now() - Date.parse(it.fiche) < 864e5) return;
+  if (file[site].some(x => x.url === url)) return;
+  file[site].unshift({ nq: 'fiche:' + id, url });
+  pomper(site);
+}
 function pomper(site) {
   if (enCours[site] || !file[site].length) return;
   const attente = Math.max(0, dernier[site] + 8000 - Date.now());
@@ -105,7 +132,7 @@ function pomper(site) {
     enCours[site] = false;
     if (!j) return;
     dernier[site] = Date.now();
-    vues[site].webContents.loadURL(M.urlRecherche(site, j.q, j.max));
+    vues[site].webContents.loadURL(j.url || M.urlRecherche(site, j.q, j.max));
     setTimeout(() => pomper(site), 8000);
   }, attente);
 }
@@ -149,6 +176,7 @@ ipcMain.on('nav', (e, quoi) => {
 });
 ipcMain.on('chercher', (e, d) => { if (d && typeof d.q === 'string') demander(d.site, d.q.slice(0, 120), d.max, !!d.force); if (d && d.montrer) montrer(d.site); });
 ipcMain.on('ouvrir', (e, url) => { const s = M.siteDeUrl(url); if (s) { vues[s].webContents.loadURL(url); montrer(s); } else if (/^https:\/\//.test(url)) shell.openExternal(url); });
+ipcMain.on('fiche', (e, url) => { if (typeof url === 'string') demanderFiche(url); });
 ipcMain.handle('store', () => store);
 
 // ---------- mises à jour automatiques (comme Salon) ----------

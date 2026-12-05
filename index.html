@@ -1839,7 +1839,7 @@ const STY=['tous','habillée','squelette','terrain','pilote','plongée','chrono'
 const IMP={style:3,color:2,comp:2,num:1.5,case:1.5,size:1,brand:.8,strap:1.5};
 const LBL={style:'',color:'cadran ',comp:'',num:'chiffres ',case:'boîtier ',size:'',brand:'',strap:'bracelet '};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const img=(w,i)=>`img/${w.id}-${i}.jpg`;
+const img=(w,i)=>w.imgs?esc(w.imgs[i-1]||w.imgs[0]||''):`img/${w.id}-${i}.jpg`;
 const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' €';
 const ICON={heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.6 0 5.6 3.7 4 6.9C19 15.6 12 20 12 20z"/></svg>',eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',no:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',top:'<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="4.5"/><circle cx="12" cy="14" r="1.4"/><path d="M12 2.5v5M9.5 5L12 2.5 14.5 5"/></svg>',back:'<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4.5"/><circle cx="12" cy="10" r="1.4"/><path d="M12 21.5v-5M9.5 19l2.5 2.5 2.5-2.5"/></svg>'};
 const VIS=w=>(w.vis||'').split('').map(c=>c==='t'?`<span class="vb" title="Mouvement visible côté cadran">${ICON.top}Cadran</span>`:`<span class="vb" title="Mouvement visible par le fond transparent">${ICON.back}Fond</span>`).join('');
@@ -1861,8 +1861,8 @@ const usdNow=w=>{const d=PR[w.id];const p=d&&d.pts&&d.pts.length?d.pts[d.pts.len
 const newNow=w=>{const u=usdNow(w);return u?u/FX:null};
 const newRange=w=>w.newRange||null;
 const usedMid=w=>(w.usedE[0]+w.usedE[1])/2;
-const cmpPrice=w=>st.mode==='neuf'?(newNow(w)??newRange(w)[0]):w.usedE[0];
-const priceLabel=w=>st.mode==='neuf'?(newNow(w)?fmt(newNow(w)):`${w.newRange[0]}–${w.newRange[1]} €`):`${w.usedE[0]}–${w.usedE[1]} €`;
+const cmpPrice=w=>w.ext||st.mode!=='neuf'?w.usedE[0]:(newNow(w)??(newRange(w)||w.usedE)[0]);
+const priceLabel=w=>w.ext?fmt(w.usedE[0]):st.mode==='neuf'&&(newNow(w)||w.newRange)?(newNow(w)?fmt(newNow(w)):`${w.newRange[0]}–${w.newRange[1]} €`):`${w.usedE[0]}–${w.usedE[1]} €`;
 function trend(w){const d=PR[w.id];if(!d||!d.pts||d.pts.length<2)return null;const a=d.pts[d.pts.length-2][1],b=d.pts[d.pts.length-1][1];if(a===b)return null;return (b-a)/a}
 
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -1885,10 +1885,10 @@ reshuffle();
 function profile(){const pf={};const add=(id,k)=>{const w=BY[id];if(!w)return;for(const [t,v] of Object.entries(feats(w))){const key=t+':'+v;pf[key]=(pf[key]||0)+k}};P.likes.forEach(id=>add(id,1));P.nope.forEach(id=>add(id,-.7));const n=P.likes.length+1;for(const k in pf)pf[k]/=n;return pf}
 function score(w,pf){let s=0;for(const [t,v] of Object.entries(feats(w)))s+=(pf[t+':'+v]||0)*IMP[t];return s}
 function tasteChips(){const pf=profile();return Object.entries(pf).filter(([k,v])=>v>.34).sort((a,b)=>b[1]*IMP[b[0].split(':')[0]]-a[1]*IMP[a[0].split(':')[0]]).slice(0,6).map(([k])=>{const [t,v]=k.split(':');return LBL[t]+v})}
-function sim(a,b){let s=0,why=[];const fa=feats(a),fb=feats(b);for(const t in fa)if(fa[t]===fb[t]){s+=IMP[t];if(['style','color','comp','num','case'].includes(t))why.push(LBL[t]+fa[t])}s-=Math.abs(a.d-b.d)*.3;return{s,why:why.slice(0,3)}}
+function sim(a,b){let s=0,why=[];const fa=feats(a),fb=feats(b);for(const t in fa)if(fa[t]===fb[t]){s+=IMP[t];if(['style','color','comp','num','case'].includes(t))why.push(LBL[t]+fa[t])}s-=Math.abs((a.d||40)-(b.d||40))*.3;return{s,why:why.slice(0,3)}}
 function pickReco(){
  const pf=profile();const has=P.likes.length>0;
- let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap==='cuir'));
+ let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap!=='acier'));
  let fresh=cand.filter(w=>!st.shown.has(w.model));if(new Set(fresh.map(w=>w.model)).size<6){st.shown.clear();fresh=cand}
  const ranked=fresh.map(w=>({w,s:has?score(w,pf)+Math.random()*1.2:Math.random()})).sort((a,b)=>b.s-a.s);
  const out=[];const brands={};const ms=new Set();
@@ -1899,6 +1899,7 @@ function pickReco(){
 // ---------- rendering ----------
 const app=document.getElementById('app');
 function nav(active){const n=P.watch.length;return `<nav class="top"><div><h1>Montres mécaniques à 200 €</h1></div><div class="tabs"><a href="#" class="${active==='home'?'on':''}">Découvrir</a><a href="#liste" class="${active==='liste'?'on':''}">Ma liste ${n?`<span class="count">${n}</span>`:''}</a></div></nav>`}
+function chipsHTML(w,pre){const c=[];if(w.style)c.push(`<span class="chip ${w.style==='chrono'?'red':''}">${esc(w.style)}</span>`);if(pre&&w.type)c.push(`<span class="chip">${esc(w.type)}</span>`);if(w.d)c.push(`<span class="chip">${w.dTxt?esc(w.dTxt):w.d+' mm'}</span>`);if(w.strap&&w.strap!=='?')c.push(`<span class="chip">${pre}${esc(w.strap)}</span>`);return c.join('')}
 function card(w,why){
  const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const t=trend(w);
  const V=vars(w);
@@ -1906,15 +1907,15 @@ function card(w,why){
  <div class="ph"><img src="${img(w,1)}" alt="${esc(w.brand+' '+fullName(w))}" loading="lazy" data-main>${w.vis?`<div class="vis">${VIS(w)}</div>`:''}
  <div class="acts"><button class="ic like" data-like="${w.id}" aria-pressed="${liked}" aria-label="J'aime" title="J'aime">${ICON.heart}</button><button class="ic eye" data-watch="${w.id}" aria-pressed="${watched}" aria-label="Garder un œil" title="Ajouter à ma liste">${ICON.eye}</button><button class="ic no" data-nope="${w.id}" aria-pressed="${P.nope.includes(w.id)}" aria-label="Pas pour moi" title="${P.nope.includes(w.id)?'Remettre dans les suggestions':'Pas pour moi'}">${ICON.no}</button></div></div>
  <div class="thumbs">${Array.from({length:Math.min(w.n,4)},(_,i)=>`<img src="${img(w,i+1)}" alt="" loading="lazy" data-sw="${i+1}" class="${i?'':'on'}">`).join('')}</div>
- <div class="body">${why?`<span class="why">${esc(why)}</span>`:''}<span class="brand">${esc(w.brand)} · ${esc(w.ref)}</span><h3>${esc(w.mname)}</h3>
+ <div class="body">${why?`<span class="why">${esc(why)}</span>`:''}<span class="brand">${esc(w.brand)} · ${esc(w.ext?w.src+(w.etat?' · '+w.etat:''):w.ref)}</span><h3>${esc(w.mname)}</h3>
  ${V.length>1?`<div class="sws" role="group" aria-label="Coloris">${V.map(v=>`<button class="sw ${v.id===w.id?'on':''}" style="--c:${v.hex}" data-var="${v.id}" aria-pressed="${v.id===w.id}" aria-label="Cadran ${esc(v.cname)}" title="Cadran ${esc(v.cname)}"></button>`).join('')}<span class="brand">${esc(w.cname)} · ${V.length} coloris</span></div>`:''}
- <div class="chips"><span class="chip ${w.style==='chrono'?'red':''}">${esc(w.style)}</span><span class="chip">${w.d} mm</span><span class="chip">${w.strap}</span></div>
- <div class="price"><b>${priceLabel(w)}</b><span>${st.mode==='neuf'?'neuf':'occasion est.'}</span>${t?`<span class="${t>0?'up':'down'}">${t>0?'▲':'▼'} ${Math.abs(t*100).toFixed(0)} %</span>`:''}</div>
+ <div class="chips">${chipsHTML(w,'')}</div>
+ <div class="price"><b>${priceLabel(w)}</b><span>${w.ext?'annonce'+(w.ship>0?' + port':''):st.mode==='neuf'?'neuf':'occasion est.'}</span>${w.prev&&w.prev>w.usedE[0]?`<span class="down">▼ était ${fmt(w.prev)}</span>`:''}${w.nouv?'<span class="up">nouveau</span>':''}${t?`<span class="${t>0?'up':'down'}">${t>0?'▲':'▼'} ${Math.abs(t*100).toFixed(0)} %</span>`:''}</div>
  </div></article>`;
 }
 function filtered(){
  const pf=profile();
- const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
+ const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap!=='acier')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
  const has=P.likes.length>0,reco=st.sort==='reco';
  const vk=w=>has?-score(w,pf):cmpPrice(w);
  const best={};for(const w of ok){const b=best[w.model];if(!b||vk(w)<vk(b))best[w.model]=w}
@@ -1997,6 +1998,7 @@ function detail(w){
  const seen=new Set([w.model]);const others=W.filter(x=>x.model!==w.model&&!P.nope.includes(x.id)).map(x=>({x,...sim(w,x)})).sort((a,b)=>b.s-a.s).filter(o=>!seen.has(o.x.model)&&seen.add(o.x.model)).slice(0,8);const V=vars(w);
  const q=encodeURIComponent((w.brand+' '+(w.mname.split(' ').slice(0,2).join(' '))).toLowerCase());
  const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);
+ if(w.ext)return detailExt(w,others);
  const nn=newNow(w),d=PR[w.id],last=d&&d.pts&&d.pts.length?d.pts[d.pts.length-1]:null,refU=last?last[2]:w.usdRef;
  const rows=[['Référence',w.ref],['Diamètre',w.d+' mm'],['Mouvement',w.mvt],['Remontage',w.type],['Étanchéité',w.wr],['Verre',w.glass],['Complication',w.comp],['Cadran',w.color],['Index',w.num],['Boîtier',w.case],['Bracelet',w.strap],['Mouvement visible',w.vis==='tb'?'côté cadran (cœur ouvert) et par le fond transparent':w.vis==='t'?'côté cadran (cœur ouvert)':w.vis==='b'?'par le fond transparent':'non (fond plein ou non photographié)']];
  app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
@@ -2024,6 +2026,33 @@ function detail(w){
  drawChart(w);
 }
 
+function galerie(w){return `<div class="gal"><div class="strip" id="strip" tabindex="0" aria-label="Photos">${Array.from({length:w.n},(_,i)=>`<img src="${img(w,i+1)}" alt="${esc(fullName(w))} photo ${i+1}" referrerpolicy="no-referrer">`).join('')}</div>
+ <div class="galnav"><button class="arrow" data-g="-1" aria-label="Photo précédente">‹</button><div class="thumbs">${Array.from({length:w.n},(_,i)=>`<img src="${img(w,i+1)}" alt="" data-go="${i}" class="${i?'':'on'}" referrerpolicy="no-referrer">`).join('')}</div><span class="counter" id="ctr">1 / ${w.n}</span><button class="arrow" data-g="1" aria-label="Photo suivante">›</button></div></div>`}
+function galerieJS(w){const s=document.getElementById('strip'),ctr=document.getElementById('ctr');if(!s)return;
+ const go=i=>{i=Math.max(0,Math.min(w.n-1,i));s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})};
+ const cur=()=>Math.round(s.scrollLeft/s.clientWidth);
+ s.addEventListener('scroll',()=>{const i=cur();ctr.textContent=`${i+1} / ${w.n}`;app.querySelectorAll('[data-go]').forEach(t=>t.classList.toggle('on',+t.dataset.go===i))},{passive:true});
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(cur()+ +b.dataset.g));
+ app.querySelectorAll('[data-go]').forEach(t=>t.onclick=()=>go(+t.dataset.go));
+ s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}}}
+function detailExt(w,others){
+ const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const a=w.attrs||{};
+ const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],['Cadran (déduit)',w.color],['Remontage (déduit)',w.type],['Complication (déduite)',w.comp!=='sans'?w.comp:''],['Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
+ app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
+ <div class="det">${galerie(w)}
+ <div><span class="brand">${esc(w.brand)} · annonce ${esc(w.src)}</span><h1 style="font-size:clamp(26px,3.6vw,40px)">${esc(w.mname)}</h1>
+ <div class="chips" style="margin-top:10px">${chipsHTML(w,'bracelet ')}${w.nouv?'<span class="chip red">nouveau</span>':''}</div>
+ <div class="row"><button class="btn ${liked?'red':''}" data-like="${w.id}" aria-pressed="${liked}">${liked?'♥ Likée':'♡ J\'aime'}</button><button class="btn ${watched?'main':''}" data-watch="${w.id}" aria-pressed="${watched}">${watched?'Dans ma liste':'+ Garder un œil'}</button><button class="btn" data-nope="${w.id}">${P.nope.includes(w.id)?'Remettre':'Pas pour moi'}</button></div>
+ <div class="prices"><div class="pbox"><span>Prix de l'annonce</span><b>${fmt(w.usedE[0])}</b><span>${w.prev&&w.prev>w.usedE[0]?`▼ était ${fmt(w.prev)}`:w.ship>0?'+ '+fmt(w.ship)+' de port':w.usedE[0]<=200?'dans le budget':'au-dessus de 200 €'}</span></div>
+ <div class="pbox"><span>${esc(w.src)}</span><b style="font-size:18px">${w.fiche?'Annonce lue':'Lecture de l\'annonce…'}</b><span>${w.fiche?'toutes les photos et la description':'photos et description arrivent'}</span></div></div>
+ <div class="row"><a class="btn red" href="${okUrl(w.url)}" data-ouvrir="${okUrl(w.url)}" target="_blank" rel="noopener">Voir l'annonce sur ${esc(w.src)}</a></div>
+ ${w.desc?`<h3 style="margin-top:16px">Description du vendeur</h3><p class="hnote" style="white-space:pre-line">${esc(w.desc)}</p>`:''}
+ <div class="scroll"><table class="spec">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>
+ <p class="hnote">Caractéristiques « déduites » : lues dans le titre et la description de l'annonce, à vérifier auprès du vendeur.</p></div></div>
+ <section class="sim"><h2>Design similaire</h2><p>Autres modèles : même style, couleur de cadran, complication, index et taille proche.</p>
+ <div class="grid">${others.map(o=>card(o.x,o.why.join(' · ')||'alternative')).join('')}</div></section></div>`;
+ galerieJS(w);if(HOOK.fiche)HOOK.fiche(w)}
+
 function spark(w){const d=PR[w.id];const pts=d&&d.pts||[];if(pts.length<2)return '<span class="brand">—</span>';const v=pts.slice(-60).map(p=>p[1]);const lo=Math.min(...v),hi=Math.max(...v)||1;const r=hi-lo||1;return `<svg class="spark" viewBox="0 0 90 30">${'<polyline fill="none" stroke="var(--red)" stroke-width="2" points="'+v.map((x,i)=>`${(i/(v.length-1)*88+1).toFixed(1)},${(28-(x-lo)/r*26).toFixed(1)}`).join(' ')+'"/>'}</svg>`}
 function liste(){
  const wl=P.watch.filter(x=>BY[x.id]);const lk=P.likes.map(id=>BY[id]).filter(Boolean);
@@ -2031,7 +2060,7 @@ function liste(){
  app.innerHTML=`<div class="band">${nav('liste')}</div><section class="band" style="padding-top:0">
  <div class="filters"><div class="seg" role="group" aria-label="Liste">${[['watch',`À surveiller (${wl.length})`],['likes',`Mes likes (${lk.length})`]].map(([v,l])=>`<button data-tab="${v}" aria-pressed="${tab===v}">${l}</button>`).join('')}</div></div>
  ${tab==='watch'?(wl.length?`<div class="scroll"><table class="wl"><thead><tr><th></th><th>Montre</th><th>Neuf</th><th class="hide-s">À l'ajout</th><th>Évolution</th><th class="hide-s">Occasion</th><th class="hide-s">Tendance</th><th></th></tr></thead><tbody>
- ${wl.map(x=>{const w=BY[x.id];const nn=newNow(w);const ch=nn&&x.e?Math.round((nn-x.e)/x.e*1000)/1000:null;return `<tr><td><a href="#m-${w.id}"><img src="${img(w,1)}" alt=""></a></td><td class="nm"><a href="#m-${w.id}"><span class="brand">${esc(w.brand)}</span><br><b>${esc(fullName(w))}</b></a></td><td>${nn?fmt(nn):'—'}</td><td class="hide-s">${x.e?fmt(x.e):'—'}<br><span class="brand">${new Date(x.t).toLocaleDateString('fr-FR')}</span></td><td class="${ch>0?'up':ch<0?'down':''}">${ch===null?'—':ch?(ch>0?'+':'')+(ch*100).toFixed(1)+' %':'stable'}</td><td class="hide-s">${w.usedE[0]}–${w.usedE[1]} €</td><td class="hide-s">${spark(w)}</td><td><button class="btn" data-watch="${w.id}">Retirer</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Votre liste est vide. Touchez l\'œil sur une montre pour suivre son prix ici.</p>')
+ ${wl.map(x=>{const w=BY[x.id];const nn=w.ext?w.usedE[0]:newNow(w);const ch=nn&&x.e?Math.round((nn-x.e)/x.e*1000)/1000:null;return `<tr><td><a href="#m-${w.id}"><img src="${img(w,1)}" alt=""></a></td><td class="nm"><a href="#m-${w.id}"><span class="brand">${esc(w.brand)}</span><br><b>${esc(fullName(w))}</b></a></td><td>${nn?fmt(nn):'—'}</td><td class="hide-s">${x.e?fmt(x.e):'—'}<br><span class="brand">${new Date(x.t).toLocaleDateString('fr-FR')}</span></td><td class="${ch>0?'up':ch<0?'down':''}">${ch===null?'—':ch?(ch>0?'+':'')+(ch*100).toFixed(1)+' %':'stable'}</td><td class="hide-s">${w.usedE[0]}–${w.usedE[1]} €</td><td class="hide-s">${spark(w)}</td><td><button class="btn" data-watch="${w.id}">Retirer</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Votre liste est vide. Touchez l\'œil sur une montre pour suivre son prix ici.</p>')
  :(lk.length?`<div class="taste" style="margin-bottom:16px"><span class="brand" style="align-self:center">Votre profil :</span>${tasteChips().map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div><div class="grid">${lk.map(w=>card(w)).join('')}</div>`:'<p class="empty">Aucun like pour l\'instant. Le cœur sur une montre l\'ajoute ici et affine vos suggestions.</p>')}
  ${P.req.length?`<p class="note">Marques demandées à Claude : ${P.req.map(r=>`<span class="chip">${esc(r.q)}</span>`).join(' ')}</p>`:''}
  ${P.nope.length?`<p class="note">${P.nope.length} montre${P.nope.length>1?'s':''} masquée${P.nope.length>1?'s':''} (« Pas pour moi »). <button class="nope" data-unnope style="display:inline">Tout réafficher</button></p>`:''}
@@ -2049,7 +2078,7 @@ app.addEventListener('click',e=>{
  if(b&&b.dataset.var){const v=BY[b.dataset.var];const c=b.closest('.card');if(c){const tmp=document.createElement('div');tmp.innerHTML=card(v,c.dataset.why);const n=tmp.firstElementChild;c.replaceWith(n);n.querySelector(`[data-var="${v.id}"]`)?.focus();return}const y=scrollY;history.replaceState(null,'','#m-'+v.id);route();scrollTo(0,y);return}
  if(b&&b.dataset.askbrand){const q=b.dataset.askbrand.trim();if(!P.req.some(r=>norm(r.q)===norm(q)))P.req.push({q,t:new Date().toISOString()});persist();toast('Demande enregistrée pour Claude');document.getElementById('grid').innerHTML=gridHTML();return}
  if(b&&b.dataset.like){const on=toggle(P.likes,b.dataset.like);if(on)P.nope=P.nope.filter(x=>x!==b.dataset.like);persist();toast(on?'Ajoutée à vos likes : les suggestions vont s\'adapter':'Like retiré');rerender(true);return}
- if(b&&b.dataset.watch){const id=b.dataset.watch;const i=P.watch.findIndex(x=>x.id===id);if(i<0){const w=BY[id];P.watch.push({id,t:new Date().toISOString(),e:newNow(w)?+newNow(w).toFixed(2):null});toast('Ajoutée à ma liste')}else{P.watch.splice(i,1);toast('Retirée de ma liste')}persist();rerender(true);return}
+ if(b&&b.dataset.watch){const id=b.dataset.watch;const i=P.watch.findIndex(x=>x.id===id);if(i<0){const w=BY[id];P.watch.push({id,t:new Date().toISOString(),e:w.ext?w.usedE[0]:newNow(w)?+newNow(w).toFixed(2):null});toast('Ajoutée à ma liste')}else{P.watch.splice(i,1);toast('Retirée de ma liste')}persist();rerender(true);return}
  if(b&&b.dataset.nope){const on=toggle(P.nope,b.dataset.nope);if(on){P.likes=P.likes.filter(x=>x!==b.dataset.nope);st.reco=st.reco.filter(x=>x!==b.dataset.nope)}persist();toast(on?'Masquée : on vous en montrera moins comme ça':'Remise dans les suggestions');rerender(true);return}
  if(b&&b.hasAttribute('data-unnope')){P.nope=[];persist();rerender(true);return}
  if(b&&b.hasAttribute('data-refresh')){const vis=filtered();vis.slice(0,12).forEach(w=>st.seen.add(w.model));if(vis.filter(w=>!st.seen.has(w.model)).length<4)st.seen=new Set(vis.slice(0,12).map(w=>w.model));reshuffle();if(st.sort!=='reco'){st.sort='reco';return rerender(true)}document.getElementById('grid').innerHTML=gridHTML();toast(P.likes.length?'Nouvelle sélection selon vos goûts':'Nouvelle sélection');scrollTo({top:document.getElementById('grid').getBoundingClientRect().top+scrollY-160,behavior:'smooth'});return}

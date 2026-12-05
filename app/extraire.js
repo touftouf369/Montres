@@ -30,6 +30,56 @@ function extraire() {
     return out;
   }
 
+  // Page d'une annonce (ouverte depuis une fiche) : photos, description et détails.
+  const pid = site === 'vinted' ? (location.pathname.match(/\/items\/(\d+)/) || [])[1]
+    : (location.pathname.match(/\/ad\/[^/]+\/(\d{6,})/) || location.pathname.match(/\/(\d{8,})(?:\.htm)?$/) || [])[1];
+  if (pid) {
+    const f = { id: site + '-' + pid, imgs: [], desc: '', attrs: {} };
+    const ajImg = s => { if (s && /^https:\/\//.test(s) && !f.imgs.includes(s) && f.imgs.length < 12) f.imgs.push(s); };
+    if (site === 'vinted') {
+      document.querySelectorAll('img[data-testid^="item-photo-"]').forEach(im => ajImg(im.currentSrc || im.src));
+      const d = document.querySelector('[itemprop="description"]');
+      f.desc = d ? String(d.innerText || d.textContent || '').trim().slice(0, 3000) : '';
+      for (const [k, sel] of [['taille', 'size'], ['etat', 'status'], ['matiere', 'material'], ['couleur', 'color']]) {
+        const e = document.querySelector('[itemprop="' + sel + '"]');
+        if (e) f.attrs[k] = txt(e.textContent);
+      }
+      document.querySelectorAll('.details-list__item').forEach(li => {
+        const v = li.querySelectorAll('.details-list__item-value');
+        if (v.length > 1 && /^marque$/i.test(txt(v[0].textContent))) f.attrs.marque = txt(v[1].textContent).replace(/Menu relatif.*$/i, '').trim();
+      });
+      const h = document.querySelector('[data-testid="item-page-summary-plugin"] h1, h1');
+      if (h) f.t = txt(h.textContent).slice(0, 140);
+      const pr = document.querySelector('[data-testid="item-price"]');
+      if (pr) f.p = prix(pr.textContent);
+    } else {
+      try {
+        const nd = document.getElementById('__NEXT_DATA__');
+        const pile = nd ? [JSON.parse(nd.textContent)] : [];
+        let n = 0;
+        while (pile.length && n++ < 200000) {
+          const o = pile.pop();
+          if (!o || typeof o !== 'object') continue;
+          if (Array.isArray(o)) { for (const x of o) pile.push(x); continue; }
+          if (String(o.list_id) === pid && (o.body || o.images)) {
+            (((o.images || {}).urls_large) || ((o.images || {}).urls) || []).forEach(ajImg);
+            f.desc = String(o.body || '').trim().slice(0, 3000);
+            if (o.subject) f.t = txt(o.subject).slice(0, 140);
+            for (const a of o.attributes || []) {
+              const k = String(a.key || ''), v = txt(a.value_label || a.value);
+              if (/condition|etat/.test(k)) f.attrs.etat = v; else if (/brand|marque/.test(k)) f.attrs.marque = v;
+            }
+            break;
+          }
+          for (const k in o) pile.push(o[k]);
+        }
+      } catch (e) {}
+      if (!f.imgs.length) document.querySelectorAll('img[src*="leboncoin"], img[src*="leboncoin.fr"]').forEach(im => ajImg(im.currentSrc || im.src));
+    }
+    out.fiche = f;
+    return out;
+  }
+
   const vus = new Set();
   const ajouter = it => {
     if (!it || !it.id || vus.has(it.id) || !it.t || !(it.p > 0) || !/^https:\/\//.test(it.u || '')) return;
@@ -95,7 +145,7 @@ function extraire() {
       const montants = info.slice(morceaux[0].length).match(/\d+(?:[.,]\d{1,2})?\s*€/g) || [];
       const p = montants.length ? prix(montants[0]) : prix((carte.querySelector('[data-testid$="--price-text"]') || carte).textContent);
       ajouter({ id: 'vinted-' + m[1], t: titre.slice(0, 140), p, ship: null, c: etat, img: imgDe(carte),
-        u: abs(a.getAttribute('href')).split('?')[0], src: 'Vinted', taille });
+        u: abs(a.getAttribute('href')).split('?')[0], src: 'Vinted', taille, marque });
     });
   }
   return out;

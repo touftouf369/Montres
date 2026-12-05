@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "electron": "45.6.1",
-  "sha256": "0acfb0ad10f504970171165fc1c0a11cc53d7cc69da2c360044615c6fa337306",
-  "notes": "Vérifie les mises à jour toutes les heures et au retour sur l'appli ; annonces hors montres (livres, disques, poussettes) écartées, y compris celles enregistrées par les anciennes versions."
+  "sha256": "ec7819c8505c410e2df3a259c518d8997685669506633362316e6273fde14b07",
+  "notes": "Les montres trouvées en actualisant entrent dans le catalogue avec une vraie fiche : toutes les photos de l'annonce, la description du vendeur, les caractéristiques déduites et des designs similaires."
 }

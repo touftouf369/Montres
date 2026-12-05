@@ -41,7 +41,7 @@ function siteDeUrl(url) {
 
 const MONTRE = ['montre', 'watch', 'automatique', 'automatic', 'mecanique', 'mechanical', 'remontage', 'chronographe', 'chronograph', 'self-winding', 'selfwinding', 'hand wound'];
 const MARQUES = ['orient', 'seiko', 'timex', 'seagull', 'vostok', 'tissot', 'hamilton', 'citizen', 'bulova', 'yema', 'certina', 'mido', 'raketa', 'poljot', 'slava', 'pobeda', 'sturmanskie', 'zodiac', 'dugena', 'herbelin', 'edox', 'oris', 'junghans', 'sekonda', 'longines', 'omega', 'charlie paris', 'bambino', 'sistem51'];
-const EXCLU = ['batterie', 'outil', 'horlogerie', ' lot ', 'croquette', 'distributeur', 'fontaine', 'veste', 'parka', 'manteau', 'jacket', 'maillot', 'pull', 'sweat', 't-shirt', 'chaussure', 'sac ', 'remontoir', 'watch winder', 'ecrin', 'boite de montre', 'presentoir', 'lot de', 'cadran seul', 'dial only', 'mouvement seul', 'movement only', 'bracelet pour', 'strap for', 'pieces detachees', 'aiguilles', 'couronne seule', 'quartz', 'solaire', 'solar', 'eco-drive', 'eco drive', 'connectee', 'smartwatch', 'montre connect', 'carree', 'square', 'rectang', 'tank ', 'tonneau',
+const EXCLU = ['batterie', 'outil', 'horlogerie', ' lot ', 'croquette', 'distributeur', 'fontaine', 'veste', 'parka', 'manteau', 'jacket', 'maillot', 'pull', 'sweat', 't-shirt', 'chaussure', 'sac ', 'remontoir', 'watch winder', 'ecrin', 'boite de montre', 'presentoir', 'lot de', 'cadran seul', 'dial only', 'mouvement seul', 'movement only', 'bracelet pour', 'strap for', 'pieces detachees', 'aiguilles', 'couronne seule', 'quartz', 'quarzo', 'quarz ', 'solaire', 'solar', 'eco-drive', 'eco drive', 'connectee', 'smartwatch', 'montre connect', 'carree', 'square', 'rectang', 'tank ', 'tonneau',
   'pour pieces', 'for parts', 'hors service', 'ne fonctionne pas', 'ne marche pas', 'en panne', 'bracelet seul', 'bracelet uniquement', 'boite seule', 'boite vide', 'replique', 'replica', 'copie', 'pile '];
 
 // q : recherche d'origine ; catMontres : la page était limitée à la catégorie Montres du site.
@@ -83,4 +83,14 @@ function fusionner(store, site, q, items, quand) {
   return { nouveaux, baisses };
 }
 
-module.exports = { SITES, norm, urlRecherche, rechercheDeUrl, siteDeUrl, garder, fusionner, EXCLU };
+// Identifiant de l'annonce si l'adresse est la page d'une annonce (sinon null).
+function ficheDeUrl(url) {
+  const s = siteDeUrl(url);
+  if (!s) return null;
+  let p = '';
+  try { p = new URL(url).pathname; } catch (e) { return null; }
+  const m = s === 'vinted' ? p.match(/\/items\/(\d+)/) : (p.match(/\/ad\/[^/]+\/(\d{6,})/) || p.match(/\/(\d{8,})(?:\.htm)?$/));
+  return m ? s + '-' + m[1] : null;
+}
+
+module.exports = { SITES, norm, urlRecherche, rechercheDeUrl, siteDeUrl, ficheDeUrl, garder, fusionner, EXCLU };

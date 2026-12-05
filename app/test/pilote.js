@@ -16,6 +16,13 @@ function vinted(q) {
   return `<!doctype html><html><head><title>${q} | Vinted</title></head><body><div class="feed-grid">` + items.map(([id, t, m, e, p]) =>
     `<div class="feed-grid__item" data-testid="grid-item"><div class="new-item-box__container"><img src="https://images1.vinted.net/t/${id}.jpg"><a class="new-item-box__overlay" href="/items/${id}-montre?referrer=catalog" title="${t}, marque: ${m}, état: ${e}, ${p} €, ${p} € inclut la Protection acheteurs"></a><p data-testid="product-item-id-${id}--price-text">${p} €</p></div></div>`).join('') + '</div></body></html>';
 }
+function ficheVinted(id) {
+  return `<!doctype html><html><body><div data-testid="item-page-summary-plugin"><h1>Montre test ${id} automatique cadran bleu</h1></div>` +
+    [1, 2, 3, 1, 2, 3].map(i => `<img data-testid="item-photo-${i}--img" src="https://images1.vinted.net/t/fiche${id}-${i}.webp">`).join('') +
+    `<div class="details-list__item"><div class="details-list__item-value">Marque</div><div class="details-list__item-value">Testmarque<button>Menu relatif à la marque</button></div></div>` +
+    `<div itemprop="size">39–42 mm</div><div itemprop="status">Très bon état</div><div itemprop="material">Cuir</div>` +
+    `<div itemprop="description">Belle montre automatique 40 mm, bracelet cuir neuf.\nEnvoi soigné.</div></body></html>`;
+}
 function lbc() {
   const ads = [
     { list_id: 2900000001, subject: 'Montre Orient Bambino automatique', price: [110], url: 'https://www.leboncoin.fr/ad/montres_bijoux/2900000001', images: { urls: ['https://img.leboncoin.fr/a.jpg'] }, attributes: [{ key: 'condition', value_label: 'Très bon état' }] },
@@ -28,7 +35,7 @@ module.exports = (app, get) => {
   s.protocol.handle('https', req => {
     const u = new URL(req.url);
     if (/\.(jpg|png|webp)$/.test(u.pathname)) return new Response(JPG, { headers: { 'content-type': 'image/jpeg' } });
-    if (u.hostname.endsWith('vinted.fr')) return new Response(u.pathname.startsWith('/catalog') ? vinted(u.searchParams.get('search_text')) : '<h1>Annonce Vinted</h1>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    if (u.hostname.endsWith('vinted.fr')) return new Response(u.pathname.startsWith('/catalog') ? vinted(u.searchParams.get('search_text')) : ficheVinted((u.pathname.match(/\/items\/(\d+)/) || [])[1]), { headers: { 'content-type': 'text/html; charset=utf-8' } });
     if (u.hostname.endsWith('leboncoin.fr')) return new Response(u.pathname.startsWith('/recherche') ? lbc() : '<h1>Annonce LBC</h1>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
     return new Response('', { status: 404 });
   });
@@ -62,6 +69,22 @@ module.exports = (app, get) => {
     log('découvertes :', (await cw.executeJavaScript("document.getElementById('disc').innerText")).replace(/\n+/g, ' | ').slice(0, 400));
     await cw.executeJavaScript("document.getElementById('disc').scrollIntoView()");
     await snap(cw, 'app-decouvertes.png');
+    log('cartes annonces :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).length+' sur '+document.querySelectorAll('#grid .card').length"));
+    log('cartes :', (await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-vinted')).slice(0,4).map(c=>c.innerText.replace(/\\n+/g,' / ')).join(' || ')")).slice(0, 700));
+    await cw.executeJavaScript("document.getElementById('grid').scrollIntoView()");
+    await new Promise(r => setTimeout(r, 1500));
+    await snap(cw, 'app-grille.png');
+    const xid = await cw.executeJavaScript("([...document.querySelectorAll('#grid .card')].find(c=>c.dataset.open.startsWith('x-vinted'))||{dataset:{}}).dataset.open||''");
+    log('ouverture fiche', xid);
+    await cw.executeJavaScript(`location.hash='m-${xid}'`);
+    await new Promise(r => setTimeout(r, 1500));
+    log('fiche avant lecture :', (await cw.executeJavaScript("document.querySelector('.det').innerText")).replace(/\n+/g, ' | ').slice(0, 500));
+    await new Promise(r => setTimeout(r, 16000));
+    log('fiche après lecture :', (await cw.executeJavaScript("document.querySelector('.det').innerText")).replace(/\n+/g, ' | ').slice(0, 900));
+    log('photos fiche :', await cw.executeJavaScript("document.querySelectorAll('#strip img').length"));
+    await snap(cw, 'app-fiche-annonce.png');
+    await cw.executeJavaScript("document.querySelector('.sim').scrollIntoView()");await new Promise(r => setTimeout(r, 800));
+    await snap(cw, 'app-fiche-annonce-sim.png');
     get().montrer('vinted'); await new Promise(r => setTimeout(r, 800));
     const shot = await win.webContents.capturePage(); fs.writeFileSync(path.join(OUT, 'app-barre.png'), shot.toPNG());
     log('erreurs', errs);
