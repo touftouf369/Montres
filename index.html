@@ -1888,7 +1888,7 @@ function tasteChips(){const pf=profile();return Object.entries(pf).filter(([k,v]
 function sim(a,b){let s=0,why=[];const fa=feats(a),fb=feats(b);for(const t in fa)if(fa[t]===fb[t]){s+=IMP[t];if(['style','color','comp','num','case'].includes(t))why.push(LBL[t]+fa[t])}s-=Math.abs((a.d||40)-(b.d||40))*.3;return{s,why:why.slice(0,3)}}
 function pickReco(){
  const pf=profile();const has=P.likes.length>0;
- let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap!=='acier'));
+ let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap==='cuir'));
  let fresh=cand.filter(w=>!st.shown.has(w.model));if(new Set(fresh.map(w=>w.model)).size<6){st.shown.clear();fresh=cand}
  const ranked=fresh.map(w=>({w,s:has?score(w,pf)+Math.random()*1.2:Math.random()})).sort((a,b)=>b.s-a.s);
  const out=[];const brands={};const ms=new Set();
@@ -1915,7 +1915,7 @@ function card(w,why){
 }
 function filtered(){
  const pf=profile();
- const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap!=='acier')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
+ const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
  const has=P.likes.length>0,reco=st.sort==='reco';
  const vk=w=>has?-score(w,pf):cmpPrice(w);
  const best={};for(const w of ok){const b=best[w.model];if(!b||vk(w)<vk(b))best[w.model]=w}

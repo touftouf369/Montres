@@ -1888,7 +1888,7 @@ function tasteChips(){const pf=profile();return Object.entries(pf).filter(([k,v]
 function sim(a,b){let s=0,why=[];const fa=feats(a),fb=feats(b);for(const t in fa)if(fa[t]===fb[t]){s+=IMP[t];if(['style','color','comp','num','case'].includes(t))why.push(LBL[t]+fa[t])}s-=Math.abs((a.d||40)-(b.d||40))*.3;return{s,why:why.slice(0,3)}}
 function pickReco(){
  const pf=profile();const has=P.likes.length>0;
- let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap!=='acier'));
+ let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap==='cuir'));
  let fresh=cand.filter(w=>!st.shown.has(w.model));if(new Set(fresh.map(w=>w.model)).size<6){st.shown.clear();fresh=cand}
  const ranked=fresh.map(w=>({w,s:has?score(w,pf)+Math.random()*1.2:Math.random()})).sort((a,b)=>b.s-a.s);
  const out=[];const brands={};const ms=new Set();
@@ -1915,7 +1915,7 @@ function card(w,why){
 }
 function filtered(){
  const pf=profile();
- const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap!=='acier')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
+ const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
  const has=P.likes.length>0,reco=st.sort==='reco';
  const vk=w=>has?-score(w,pf):cmpPrice(w);
  const best={};for(const w of ok){const b=best[w.model];if(!b||vk(w)<vk(b))best[w.model]=w}
@@ -2040,15 +2040,15 @@ function integrer(){
  const ok=x=>{if(!x)return false;const k1=bkey(x.t)+'|'+x.p,k2=x.img||x.id;if(vu.has(x.id)||vu.has(k1)||vu.has(k2))return false;vu.add(x.id);vu.add(k1);vu.add(k2);return true};
  const gardes=new Set([...P.likes,...P.watch.map(w=>w.id)].filter(id=>id.startsWith('x-')).map(id=>id.slice(2)));
  for(const id of gardes){const x=STORE.items[id];if(ok(x))out.push(ficheDe(x,''))}
- for(const r of P.req){const rq=STORE.queries[bkey(r.q+' automatique')];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&pertinent(x,r.q.split(' ')[0])&&ok(x))out.push(ficheDe(x,r.q))}}
- const dl=[];for(const q of DISC){const rq=STORE.queries[bkey(q)];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&discGarde(x,q))dl.push([x,q])}}
+ for(const r of P.req)for(const qq of [r.q+' automatique',r.q+' automatique cuir']){const rq=STORE.queries[bkey(qq)];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&pertinent(x,r.q.split(' ')[0])&&ok(x))out.push(ficheDe(x,r.q))}}
+ const dl=[];for(const q of DISC.flatMap(q=>[q,q+' cuir'])){const rq=STORE.queries[bkey(q)];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&discGarde(x,q))dl.push([x,q])}}
  dl.sort((a,b)=>Date.parse(b[0].first)-Date.parse(a[0].first));
  let nd=0;for(const [x,q] of dl){if(nd>=150)break;if(ok(x)){out.push(ficheDe(x,q));nd++}}
  EXT=out;for(const w of out){W.push(w);BY[w.id]=w;MOD[w.model]=[w];if(st.noise[w.model]==null)st.noise[w.model]=Math.random()}
  const s=out.map(w=>w.id+':'+w.usedE[0]).join(',');const ch=s!==extSig;extSig=s;return ch}
 const fsig=w=>w?w.id+'|'+w.n+'|'+(w.desc||'').length:'';
 HOOK.fiche=w=>{HOOK.fs=fsig(w);if(window.montres&&w.url)window.montres.fiche(w.url)};
-function decouvrir(){if(!window.montres)return;for(const r of P.req){window.montres.chercher('vinted',r.q+' automatique',st.max);window.montres.chercher('lbc',r.q+' automatique',st.max)}for(let k=0;k<2;k++){const q=DISC[(discI+k)%DISC.length];window.montres.chercher('vinted',q,st.max);window.montres.chercher('lbc',q,st.max)}discI=(discI+2)%DISC.length;try{localStorage.setItem('mw-disc',discI)}catch(e){}const d=document.getElementById('disc');if(d)d.innerHTML=discHTML()}
+function decouvrir(){if(!window.montres)return;for(const r of P.req){const qq=r.q+' automatique'+(st.strap==='cuir'?' cuir':'');window.montres.chercher('vinted',qq,st.max);window.montres.chercher('lbc',qq,st.max)}for(let k=0;k<2;k++){const q=DISC[(discI+k)%DISC.length]+(st.strap==='cuir'?' cuir':'');window.montres.chercher('vinted',q,st.max);window.montres.chercher('lbc',q,st.max)}discI=(discI+2)%DISC.length;try{localStorage.setItem('mw-disc',discI)}catch(e){}const d=document.getElementById('disc');if(d)d.innerHTML=discHTML()}
 function majAnn(){const chg=integrer();const dc=document.getElementById('disc');if(dc)dc.innerHTML=discHTML();
  {const h=location.hash.slice(1);const we=h.startsWith('m-x-')&&BY[h.slice(2)];if(we&&fsig(we)!==HOOK.fs){const y=scrollY;route();scrollTo(0,y);return}
   if(!h&&chg&&!st.q.trim()){const g=document.getElementById('grid');if(g)g.innerHTML=gridHTML()}}const h=location.hash.slice(1);const w=h.startsWith('m-')&&BY[h.slice(2)];const a=document.getElementById('ann');if(w&&a){const d=document.createElement('div');d.innerHTML=ebayHTML(w);a.replaceWith(d.firstElementChild)}else if(!w){const g=document.getElementById('grid');if(g&&st.q.trim())g.innerHTML=gridHTML()}}

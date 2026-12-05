@@ -69,6 +69,10 @@ module.exports = (app, get) => {
     log('découvertes :', (await cw.executeJavaScript("document.getElementById('disc').innerText")).replace(/\n+/g, ' | ').slice(0, 400));
     await cw.executeJavaScript("document.getElementById('disc').scrollIntoView()");
     await snap(cw, 'app-decouvertes.png');
+    log('filtre cuir, pastilles des cartes :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].map(c=>(c.dataset.open.startsWith('x-')?'annonce ':'')+[...c.querySelectorAll('.chips .chip')].map(x=>x.textContent).join('/')).filter(s=>!/(^|\\/)cuir($|\\/)/.test(s)).join(' | ')||'toutes cuir'"));
+    log('filtre cuir, annonces :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).length"));
+    await cw.executeJavaScript("document.querySelector('[data-strap=\"tous\"]').click()");
+    await new Promise(r => setTimeout(r, 800));
     log('cartes annonces :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).length+' sur '+document.querySelectorAll('#grid .card').length"));
     log('cartes :', (await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-vinted')).slice(0,4).map(c=>c.innerText.replace(/\\n+/g,' / ')).join(' || ')")).slice(0, 700));
     await cw.executeJavaScript("document.getElementById('grid').scrollIntoView()");

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "electron": "45.6.1",
-  "sha256": "ec7819c8505c410e2df3a259c518d8997685669506633362316e6273fde14b07",
-  "notes": "Les montres trouvées en actualisant entrent dans le catalogue avec une vraie fiche : toutes les photos de l'annonce, la description du vendeur, les caractéristiques déduites et des designs similaires."
+  "sha256": "f78cac2e2216d24bc864b16f96f58e0f46472d42430fe8207601ba5b8df6cf3e",
+  "notes": "Filtre Cuir strict : une montre trouvée sur Vinted ou Leboncoin n'apparaît avec ce filtre que si l'annonce dit que le bracelet est en cuir."
 }
