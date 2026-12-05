@@ -2010,8 +2010,9 @@ function ebayHTML(w){const q=sq(w);const M=LS&&LS.models&&LS.models[w.model];con
 const DISC=['tissot automatique','hamilton automatique','lip automatique','citizen automatique','bulova automatique','yema automatique','certina automatique','mido automatique','fossil automatique','swatch sistem51','raketa montre','poljot montre','slava automatique','pobeda montre','sturmanskie','zodiac automatique','dugena automatique','festina automatique','pierre lannier automatique','herbelin automatique','edox automatique','oris automatique','junghans automatique','sekonda automatique','montre mecanique vintage','montre automatique vintage'];
 let discI=0;try{discI=+localStorage.getItem('mw-disc')||0}catch(e){}
 const discGarde=(x,q)=>{const t=bkey(x.t);const m=bkey(q).split(' ')[0];return !BRANDS.some(b=>t.includes(bkey(b)))&&(m==='montre'||t.includes(m))};
-function discHTML(){if(st.q.trim()||!window.montres)return '';const n=EXT.length;
- return `<p class="hnote" style="margin:0 0 14px">${n?`${n} montre${n>1?'s':''} d'autres marques, trouvée${n>1?'s':''} sur Vinted et Leboncoin, ${n>1?'sont':'est'} dans le catalogue ci-dessous avec ${n>1?'leurs':'sa'} fiche${n>1?'s':''} (prix de l'annonce).`:`« Actualiser » cherche aussi d'autres marques sur Vinted et Leboncoin (Tissot, Hamilton, Lip, Raketa…) et les ajoute au catalogue.`} Chaque « Actualiser » en cherche de nouvelles.</p>`}
+function discHTML(){if(st.q.trim()||!window.montres)return '';const vis=new Set(filtered().map(w=>w.id));const n=EXT.filter(w=>vis.has(w.id)).length;const cache=EXT.filter(w=>w.strap==='?'&&w.usedE[0]<=st.max).length;const fr=tAct?EXT.filter(w=>vis.has(w.id)&&!avant.has(w.id)).length:0;
+ const att=Object.values(ETAT).some(e=>e&&e.niveau==='charge');
+ return `<p class="hnote" style="margin:0 0 14px">${fr?`<b>${fr} nouvelle${fr>1?'s':''} montre${fr>1?'s':''}</b> en tête de liste. `:tAct&&Date.now()-tAct<9e4?'<b>Recherche de nouvelles montres sur Vinted et Leboncoin…</b> ':''}${n?`${n} montre${n>1?'s':''} d'autres marques trouvée${n>1?'s':''} sur Vinted et Leboncoin dans la liste (prix de l'annonce).`:`« Actualiser » cherche aussi d'autres marques sur Vinted et Leboncoin (Tissot, Hamilton, Lip, Raketa…).`}${st.strap==='cuir'&&cache?` ${cache} autre${cache>1?'s':''} masquée${cache>1?'s':''} : l'annonce ne précise pas le bracelet${autoF?' (l\'appli ouvre les plus récentes pour le vérifier)':''}. <button class="btn" data-strap="tous" style="padding:4px 10px;font-size:13px">Voir tous les bracelets</button>`:''}</p>`}
 const COUL=[['noir',/\bnoir|black/],['blanc',/\bblanc|white/],['bleu',/\bbleu|blue|navy/],['vert',/\bvert\b|green/],['crème',/creme|beige|champagne|ivoire|cream|panda/],['saumon',/saumon|salmon/],['rouge',/\brouge|\bred\b|bordeaux/],['gris',/\bgris|grey|gray|anthracite/],['argent',/argent|silver/]];
 const cap=s=>s.replace(/(^|[\s-])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase());
 function ficheDe(x,q){
@@ -2032,7 +2033,7 @@ function ficheDe(x,q){
  const id='x-'+x.id;
  return {id,model:id,ext:true,brand,name,mname:name.slice(0,80),cname:'',ref:'',hex:'#888',style,color,case:/\bdore|gold|plaqu/.test(tt)?'doré':'acier',num:/romain|roman/.test(td)?'romains':/arab/.test(td)?'arabes':'index',comp,d,dTxt,type,strap,mvt:'',wr:'',glass:'',vis:'',
   n:Math.max(1,imgs.length),imgs,usedE:[x.p,x.p],newRange:null,url:x.u,src:x.site==='vinted'?'Vinted':'Leboncoin',etat:x.c||a.etat||'',ship:x.ship,prev:x.prev,nouv:!!x.n,first:x.first,desc:x.desc||'',attrs:a,fiche:x.fiche||'',sid:x.id}}
-let EXT=[],extSig='';
+let EXT=[],extSig='',tAct=0,autoF=0,avant=new Set();const ficheDem=new Set();
 function integrer(){
  for(const w of EXT){delete BY[w.id];delete MOD[w.model]}
  for(let i=W.length-1;i>=0;i--)if(W[i].ext)W.splice(i,1);
@@ -2044,11 +2045,12 @@ function integrer(){
  const dl=[];for(const q of DISC.flatMap(q=>[q,q+' cuir'])){const rq=STORE.queries[bkey(q)];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&discGarde(x,q))dl.push([x,q])}}
  dl.sort((a,b)=>Date.parse(b[0].first)-Date.parse(a[0].first));
  let nd=0;for(const [x,q] of dl){if(nd>=150)break;if(ok(x)){out.push(ficheDe(x,q));nd++}}
- EXT=out;for(const w of out){W.push(w);BY[w.id]=w;MOD[w.model]=[w];if(st.noise[w.model]==null)st.noise[w.model]=Math.random()}
- const s=out.map(w=>w.id+':'+w.usedE[0]).join(',');const ch=s!==extSig;extSig=s;return ch}
+ EXT=out;for(const w of out){W.push(w);BY[w.id]=w;MOD[w.model]=[w];if(tAct&&!avant.has(w.id)&&!st.seen.has(w.model))st.noise[w.model]=2+Math.random()*.1;else if(st.noise[w.model]==null)st.noise[w.model]=Math.random()}
+ if(autoF&&Date.now()-autoF<6e5&&st.strap==='cuir'&&window.montres){const c=out.filter(w=>w.strap==='?'&&!w.fiche&&!ficheDem.has(w.id)&&w.usedE[0]<=st.max&&!P.nope.includes(w.id)).sort((a,b)=>Date.parse(b.first)-Date.parse(a.first));for(const w of c){if(ficheDem.size>=autoN)break;ficheDem.add(w.id);window.montres.fiche(w.url,true)}}
+ const s=out.map(w=>w.id+':'+w.usedE[0]+':'+w.strap).join(',');const ch=s!==extSig;extSig=s;return ch}
 const fsig=w=>w?w.id+'|'+w.n+'|'+(w.desc||'').length:'';
 HOOK.fiche=w=>{HOOK.fs=fsig(w);if(window.montres&&w.url)window.montres.fiche(w.url)};
-function decouvrir(){if(!window.montres)return;for(const r of P.req){const qq=r.q+' automatique'+(st.strap==='cuir'?' cuir':'');window.montres.chercher('vinted',qq,st.max);window.montres.chercher('lbc',qq,st.max)}for(let k=0;k<2;k++){const q=DISC[(discI+k)%DISC.length]+(st.strap==='cuir'?' cuir':'');window.montres.chercher('vinted',q,st.max);window.montres.chercher('lbc',q,st.max)}discI=(discI+2)%DISC.length;try{localStorage.setItem('mw-disc',discI)}catch(e){}const d=document.getElementById('disc');if(d)d.innerHTML=discHTML()}
+let autoN=0;function decouvrir(){if(!window.montres)return;{const v=new Set(filtered().map(w=>w.id));avant=new Set(EXT.filter(w=>v.has(w.id)).map(w=>w.id))}tAct=Date.now();autoF=Date.now();autoN=ficheDem.size+4;for(const r of P.req){const qq=r.q+' automatique'+(st.strap==='cuir'?' cuir':'');window.montres.chercher('vinted',qq,st.max);window.montres.chercher('lbc',qq,st.max)}for(let k=0;k<2;k++){const q=DISC[(discI+k)%DISC.length]+(st.strap==='cuir'?' cuir':'');window.montres.chercher('vinted',q,st.max);window.montres.chercher('lbc',q,st.max)}discI=(discI+2)%DISC.length;try{localStorage.setItem('mw-disc',discI)}catch(e){}const d=document.getElementById('disc');if(d)d.innerHTML=discHTML()}
 function majAnn(){const chg=integrer();const dc=document.getElementById('disc');if(dc)dc.innerHTML=discHTML();
  {const h=location.hash.slice(1);const we=h.startsWith('m-x-')&&BY[h.slice(2)];if(we&&fsig(we)!==HOOK.fs){const y=scrollY;route();scrollTo(0,y);return}
   if(!h&&chg&&!st.q.trim()){const g=document.getElementById('grid');if(g)g.innerHTML=gridHTML()}}const h=location.hash.slice(1);const w=h.startsWith('m-')&&BY[h.slice(2)];const a=document.getElementById('ann');if(w&&a){const d=document.createElement('div');d.innerHTML=ebayHTML(w);a.replaceWith(d.firstElementChild)}else if(!w){const g=document.getElementById('grid');if(g&&st.q.trim())g.innerHTML=gridHTML()}}

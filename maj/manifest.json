@@ -1,6 +1,6 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "electron": "45.6.1",
-  "sha256": "f78cac2e2216d24bc864b16f96f58e0f46472d42430fe8207601ba5b8df6cf3e",
-  "notes": "Filtre Cuir strict : une montre trouvée sur Vinted ou Leboncoin n'apparaît avec ce filtre que si l'annonce dit que le bracelet est en cuir."
+  "sha256": "3ea17a0e394cbcf97f49df95642cfaa55d77a95a86ab58d6d955763e1f849b48",
+  "notes": "Actualiser : les nouvelles montres trouvées passent en tête de liste. Avec le filtre Cuir, l'appli ouvre les annonces les plus récentes pour vérifier le bracelet."
 }

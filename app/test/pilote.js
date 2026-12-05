@@ -69,6 +69,10 @@ module.exports = (app, get) => {
     log('découvertes :', (await cw.executeJavaScript("document.getElementById('disc').innerText")).replace(/\n+/g, ' | ').slice(0, 400));
     await cw.executeJavaScript("document.getElementById('disc').scrollIntoView()");
     await snap(cw, 'app-decouvertes.png');
+    await new Promise(r => setTimeout(r, 45000));
+    log('après vérification des bracelets :', (await cw.executeJavaScript("document.getElementById('disc').innerText")).replace(/\n+/g, ' | ').slice(0, 400));
+    log('5 premières cartes :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].slice(0,5).map(c=>c.dataset.open).join(', ')"));
+    await cw.executeJavaScript("scrollTo(0,0)"); await snap(cw, 'app-actualiser.png');
     log('filtre cuir, pastilles des cartes :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].map(c=>(c.dataset.open.startsWith('x-')?'annonce ':'')+[...c.querySelectorAll('.chips .chip')].map(x=>x.textContent).join('/')).filter(s=>!/(^|\\/)cuir($|\\/)/.test(s)).join(' | ')||'toutes cuir'"));
     log('filtre cuir, annonces :', await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).length"));
     await cw.executeJavaScript("document.querySelector('[data-strap=\"tous\"]').click()");

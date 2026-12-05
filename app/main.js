@@ -110,17 +110,18 @@ function demander(site, q, max, force) {
   const rq = store.queries[nq];
   if (!force && rq && rq.lu && rq.lu[site] && Date.now() - Date.parse(rq.lu[site]) < 30 * 60e3) return;
   if (file[site].some(x => x.nq === nq)) return;
-  if (file[site].length >= 5) file[site].shift();
+  if (file[site].length >= 8) file[site].splice(file[site].findIndex(x => !x.url) < 0 ? 0 : file[site].findIndex(x => !x.url), 1);
   file[site].push({ nq, q, max });
   pomper(site);
 }
-function demanderFiche(url) {
+function demanderFiche(url, auto) {
   const site = M.siteDeUrl(url), id = M.ficheDeUrl(url);
   if (!site || !id || !store.items[id]) return;
   const it = store.items[id];
   if (it.fiche && Date.now() - Date.parse(it.fiche) < 864e5) return;
   if (file[site].some(x => x.url === url)) return;
-  file[site].unshift({ nq: 'fiche:' + id, url });
+  // Fiche ouverte : en premier. Vérification après « Actualiser » : après les recherches.
+  if (auto) { if (file[site].length >= 8) return; file[site].push({ nq: 'fiche:' + id, url }); } else file[site].unshift({ nq: 'fiche:' + id, url });
   pomper(site);
 }
 function pomper(site) {
@@ -176,7 +177,7 @@ ipcMain.on('nav', (e, quoi) => {
 });
 ipcMain.on('chercher', (e, d) => { if (d && typeof d.q === 'string') demander(d.site, d.q.slice(0, 120), d.max, !!d.force); if (d && d.montrer) montrer(d.site); });
 ipcMain.on('ouvrir', (e, url) => { const s = M.siteDeUrl(url); if (s) { vues[s].webContents.loadURL(url); montrer(s); } else if (/^https:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.on('fiche', (e, url) => { if (typeof url === 'string') demanderFiche(url); });
+ipcMain.on('fiche', (e, d) => { if (d && typeof d.url === 'string') demanderFiche(d.url, !!d.auto); });
 ipcMain.handle('store', () => store);
 
 // ---------- mises à jour automatiques (comme Salon) ----------
