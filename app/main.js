@@ -18,6 +18,10 @@ const etat = { vinted: { texte: 'Pas encore ouvert', niveau: 'repos' }, lbc: { t
 const FICHIER = () => path.join(app.getPath('userData'), 'annonces.json');
 let store = { queries: {}, items: {} };
 try { store = JSON.parse(fs.readFileSync(FICHIER(), 'utf8')); } catch (e) {}
+// Au démarrage, on retire les annonces enregistrées qui ne respectent plus les règles (ex. lues par une ancienne version).
+const qDe = {}; for (const [q, r] of Object.entries(store.queries || {})) for (const id of r.ids || []) qDe[id] = q;
+for (const [id, it] of Object.entries(store.items || {})) if (!M.garder(it, 1e6, qDe[id] || '', it.site === 'vinted')) delete store.items[id];
+for (const q of Object.values(store.queries || {})) q.ids = (q.ids || []).filter(id => store.items[id]);
 let tSave = null;
 function sauver() { clearTimeout(tSave); tSave = setTimeout(() => { try { fs.writeFileSync(FICHIER(), JSON.stringify(store)); } catch (e) {} }, 800); }
 function nettoyer() {
@@ -67,7 +71,8 @@ async function lire(site) {
   try { res = await v.webContents.executeJavaScriptInIsolatedWorld(1001, [{ code: '(' + extraire.toString() + ')()' }]); } catch (e) { return; }
   if (!res) return;
   if (res.etat === 'verification') { majEtat(site, 'Vérification demandée : ouvrez l\'onglet ' + M.SITES[site].nom, 'verif'); return; }
-  const items = (res.items || []).filter(it => M.garder(it, 1000));
+  const catM = /catalog(\[\]|%5B%5D)=(97|22)(&|$)/.test(url);
+  const items = (res.items || []).filter(it => M.garder(it, 1000, r.q, catM));
   const sig = r.q + '|' + items.map(i => i.id + ':' + i.p).join(',');
   if (signature[site] === sig) return;
   signature[site] = sig;

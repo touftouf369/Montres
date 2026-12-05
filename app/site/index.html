@@ -1994,8 +1994,9 @@ const sq=w=>SQ[w.model]||(w.brand==='Orient'&&/bambino/i.test(w.mname)?'orient b
 let STORE={queries:{},items:{}},ETAT={};
 const pertinent=(x,b)=>{const t=bkey(x.t);return bkey(b).split(' ').every(m=>t.includes(m))};
 function construireLS(){const L={brands:{},models:{}};const de=q=>{const r=STORE.queries[q];if(!r)return null;const items=r.ids.map(id=>STORE.items[id]).filter(Boolean).map(x=>({...x,src:x.src||(x.site==='vinted'?'Vinted':'Leboncoin')}));const up=Object.values(r.lu||{}).sort().pop();return {updated:up,lu:r.lu||{},items}};
- for(const m in MOD){const w=MOD[m][0];const o=de(bkey(sq(w)));if(o)L.models[m]={...o,items:o.items.filter(x=>pertinent(x,w.brand.split(' ')[0]))}}
- for(const r of P.req){const o=de(bkey(r.q+' automatique'));if(o)L.brands[bkey(r.q)]={...o,q:r.q,items:o.items.filter(x=>pertinent(x,r.q.split(' ')[0]))}}
+ const uniq=a=>{const v=new Set();return a.filter(x=>{const k=bkey(x.t)+'|'+x.p;if(v.has(k)||(x.img&&v.has(x.img)))return false;v.add(k);if(x.img)v.add(x.img);return true})};
+ for(const m in MOD){const w=MOD[m][0];const o=de(bkey(sq(w)));if(o)L.models[m]={...o,items:uniq(o.items.filter(x=>pertinent(x,w.brand.split(' ')[0])))}}
+ for(const r of P.req){const o=de(bkey(r.q+' automatique'));if(o)L.brands[bkey(r.q)]={...o,q:r.q,items:uniq(o.items.filter(x=>pertinent(x,r.q.split(' ')[0])))}}
  LS=L}
 const quandLu=s=>s?new Date(s).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 function etatTxt(){const v=[];for(const [s,n] of [['vinted','Vinted'],['lbc','Leboncoin']])if(ETAT[s]&&ETAT[s].niveau==='verif')v.push(` ${n} demande une vérification : ouvrez l'onglet ${n} en haut pour la faire.`);return v.join('')}
@@ -2007,10 +2008,10 @@ function ebayHTML(w){const q=sq(w);const M=LS&&LS.models&&LS.models[w.model];con
  <div class="row"><button class="btn" data-mkt="${esc(q)}">Actualiser les annonces</button><button class="btn" data-voir="vinted" data-mq="${esc(q)}">Ouvrir sur Vinted</button><button class="btn" data-voir="lbc" data-mq="${esc(q)}">Ouvrir sur Leboncoin</button></div></div>`}
 const DISC=['tissot automatique','hamilton automatique','lip automatique','citizen automatique','bulova automatique','yema automatique','certina automatique','mido automatique','fossil automatique','swatch sistem51','raketa montre','poljot montre','slava automatique','pobeda montre','sturmanskie','zodiac automatique','dugena automatique','festina automatique','pierre lannier automatique','herbelin automatique','edox automatique','oris automatique','junghans automatique','sekonda automatique','montre mecanique vintage','montre automatique vintage'];
 let discI=0;try{discI=+localStorage.getItem('mw-disc')||0}catch(e){}
-const discGarde=x=>!BRANDS.some(b=>bkey(x.t).includes(bkey(b)));
+const discGarde=(x,q)=>{const t=bkey(x.t);const m=bkey(q).split(' ')[0];return !BRANDS.some(b=>t.includes(bkey(b)))&&(m==='montre'||t.includes(m))};
 function discHTML(){if(st.q.trim())return '';const pf=profile();const mots=Object.entries(pf).filter(([k,v])=>v>.2&&/^(color|strap|style):/.test(k)).map(([k])=>k.split(':')[1]);
  const lus=DISC.filter(q=>STORE.queries[bkey(q)]);if(!lus.length)return window.montres?`<p class="hnote" style="margin:0 0 14px">« Actualiser » cherche aussi d'autres marques sur Vinted et Leboncoin (Tissot, Hamilton, Lip, Raketa…).</p>`:'';
- let it=[];const vu=new Set();for(const q of lus)for(const id of STORE.queries[bkey(q)].ids){const x=STORE.items[id];if(x&&!vu.has(id)&&x.p<=st.max&&discGarde(x)){vu.add(id);it.push({...x,src:x.site==='vinted'?'Vinted':'Leboncoin',q})}}
+ let it=[];const vu=new Set();for(const q of lus)for(const id of STORE.queries[bkey(q)].ids){const x=STORE.items[id];if(!x)continue;const cle=bkey(x.t)+'|'+x.p,cimg=x.img||id;if(x&&!vu.has(id)&&!vu.has(cle)&&!vu.has(cimg)&&x.p<=st.max&&discGarde(x,q)){vu.add(id);vu.add(cle);vu.add(cimg);it.push({...x,src:x.site==='vinted'?'Vinted':'Leboncoin',q})}}
  const sc=x=>(x.n?2:0)+mots.filter(m=>bkey(x.t).includes(bkey(m))).length+Date.parse(x.first)/1e13;
  it=it.filter(x=>!P.nope.includes(x.id)).sort((a,b)=>sc(b)-sc(a)).slice(0,12);
  if(!it.length)return `<p class="hnote" style="margin:0 0 14px">Recherche d'autres marques en cours sur Vinted et Leboncoin…</p>`;

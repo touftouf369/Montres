@@ -1,6 +1,6 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "electron": "45.6.1",
-  "sha256": "b2761b269c9ddfc2251d54bd9a7e9122b041a8c5b713e593b7c92d017cd12388",
-  "notes": "Correction : l'appli vise le dépôt GitHub « Montres » pour les prix et les mises à jour."
+  "sha256": "158f0b77d3f9170d69e440c8c0519d581c9e16b669fef8b2bd320cab9b43734c",
+  "notes": "Annonces Vinted mieux lues (titre et prix complets), catégorie Montres uniquement, objets qui ne sont pas des montres écartés."
 }

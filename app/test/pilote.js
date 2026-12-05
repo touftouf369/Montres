@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path');
 const OUT = process.env.MONTRES_TEST_OUT || '/tmp';
 const JPG = fs.readFileSync(path.join(__dirname, '..', 'site', 'img', 'orient-tac00009n0-1.jpg'));
 function vinted(q) {
+  if (process.env.MONTRES_VINTED_HTML && !/orient/i.test(q || '')) return fs.readFileSync(process.env.MONTRES_VINTED_HTML, 'utf8');
   if (!/orient/i.test(q || '')) { const b = (q || '').split(' ')[0]; const cap = b[0].toUpperCase() + b.slice(1);
     return `<!doctype html><html><body>` + [1, 2, 3].map(i => `<div data-testid="grid-item"><img src="https://images1.vinted.net/t/${b}${i}.jpg"><a href="/items/${b.length * 1000 + i}-x" title="Montre ${cap} automatique cadran ${i === 1 ? 'vert' : 'noir'}, marque: ${cap}, état: Très bon état, ${60 + i * 40},00 €"></a></div>`).join('') + '</body></html>'; }
   const items = [

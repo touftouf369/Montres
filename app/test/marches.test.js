@@ -17,3 +17,12 @@ test('nouveautés et baisses', () => {
   const r = M.fusionner(s, 'vinted', 'q', [{ id: 'x', t: 't', p: 90 }, { id: 'y', t: 't', p: 50 }], '2026-12-02T10:00:00Z');
   assert.equal(r.nouveaux, 1); assert.equal(r.baisses, 1); assert.equal(s.items.x.prev, 100); assert.ok(s.items.y.n);
 });
+test('objets qui ne sont pas des montres', () => {
+  assert.ok(!M.garder({ id: 'p', t: 'poussette Hamilton by Yoop R1', p: 90 }, 200, 'hamilton automatique', false));
+  assert.ok(!M.garder({ id: 'v', t: 'Carhartt WIP Parka noire', p: 120 }, 200, 'hamilton automatique', true));
+  assert.ok(!M.garder({ id: 'r', t: 'Remontoir de montres automatique Klarstein', p: 150 }, 200, '', true));
+  assert.ok(!M.garder({ id: 'c', t: 'Cadran Vintage Hamilton Selfwinding', p: 20 }, 200, '', true));
+  assert.ok(M.garder({ id: 'h', t: 'Hamilton · montre Helveco automatique', p: 150 }, 200, 'hamilton automatique', false));
+  assert.ok(M.garder({ id: 'o', t: 'Orient Bambino', p: 120 }, 200, 'orient bambino', true));
+  assert.ok(!M.garder({ id: 'o2', t: 'Orient Bambino', p: 120 }, 200, 'orient bambino', false));
+});

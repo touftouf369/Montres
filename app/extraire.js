@@ -9,7 +9,7 @@ function extraire() {
 
   const txt = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const prix = s => {
-    const m = String(s || '').replace(/ | /g, ' ').match(/(\d{1,3}(?:[ .]\d{3})*|\d+)(?:,(\d{1,2}))?\s*€/);
+    const m = String(s || '').replace(/ | /g, ' ').match(/(\d{1,3}(?: \d{3})+|\d+)(?:[.,](\d{1,2}))?\s*€/);
     return m ? parseFloat(m[1].replace(/[ .]/g, '') + '.' + (m[2] || '0')) : null;
   };
   const abs = u => { try { return new URL(u, location.href).href; } catch (e) { return ''; } };
@@ -76,21 +76,25 @@ function extraire() {
   }
 
   if (site === 'vinted') {
+    // Carte Vinted : <div data-testid="product-item-id-123"> … <img alt="Titre, marque: X, état: Y, taille: Z, 80.00 €, 84.70 €">
+    // … <a data-testid="product-item-id-123--overlay-link"><div title="(même texte)"></a>
     document.querySelectorAll('a[href*="/items/"]').forEach(a => {
       const m = a.getAttribute('href').match(/\/items\/(\d+)/);
       if (!m) return;
-      const carte = a.closest('[data-testid*="grid-item"], [data-testid*="item-box"], .feed-grid__item, .new-item-box__container') || a.parentElement || a;
-      // L'attribut title du lien Vinted ressemble à : « Montre Orient Bambino, marque: Orient, état: Très bon état, 120,00 €, … »
-      const info = txt(a.getAttribute('title') || a.getAttribute('aria-label') || '');
-      let titre = info.split(/, (?:marque|brand)\s*:/i)[0];
-      if (!titre || titre === info && /€/.test(titre)) {
-        titre = txt((carte.querySelector('[data-testid$="--description-title"], [data-testid$="--title"], h2, h3, p') || {}).textContent) || titre;
-      }
-      const etat = (info.match(/(?:état|condition)\s*:\s*([^,]+)/i) || [])[1] || '';
-      const marque = (info.match(/(?:marque|brand)\s*:\s*([^,]+)/i) || [])[1] || '';
-      const pTxt = (carte.querySelector('[data-testid$="--price-text"], [data-testid*="price"]') || {}).textContent || info || carte.textContent;
+      const carte = a.closest('[data-testid^="product-item-id-"]:not([data-testid*="--"])') || a.closest('[data-testid="grid-item"]') || a.parentElement || a;
+      const titreEl = a.querySelector('[title]') || a;
+      const imgEl = carte.querySelector('img[alt]');
+      const info = txt(titreEl.getAttribute('title') || a.getAttribute('title') || (imgEl && imgEl.getAttribute('alt')) || a.textContent);
+      const morceaux = info.split(/, (?=(?:marque|brand|état|condition|taille|size)\s*:)/i);
+      let titre = morceaux[0] || '';
+      const champ = n => ((info.match(new RegExp('(?:' + n + ')\\s*:\\s*([^,]+)', 'i')) || [])[1] || '').trim();
+      const marque = champ('marque|brand'), etat = champ('état|condition');
+      if (!titre || /€/.test(titre)) return;
       if (marque && !titre.toLowerCase().includes(marque.toLowerCase())) titre = marque + ' · ' + titre;
-      ajouter({ id: 'vinted-' + m[1], t: titre.slice(0, 140), p: prix(pTxt), ship: null, c: txt(etat), img: imgDe(carte),
+      // Prix de l'annonce : le premier montant après les champs (le second inclut les frais Vinted)
+      const montants = info.slice(morceaux[0].length).match(/\d+(?:[.,]\d{1,2})?\s*€/g) || [];
+      const p = montants.length ? prix(montants[0]) : prix((carte.querySelector('[data-testid$="--price-text"]') || carte).textContent);
+      ajouter({ id: 'vinted-' + m[1], t: titre.slice(0, 140), p, ship: null, c: etat, img: imgDe(carte),
         u: abs(a.getAttribute('href')).split('?')[0], src: 'Vinted' });
     });
   }

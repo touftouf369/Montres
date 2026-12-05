@@ -11,7 +11,8 @@ function norm(s) {
 function urlRecherche(site, q, max) {
   const m = Math.max(10, Math.round(Number(max) || 200));
   if (site === 'vinted') {
-    return 'https://www.vinted.fr/catalog?' + new URLSearchParams({ search_text: q, price_to: String(m), currency: 'EUR', order: 'newest_first' });
+    // Catégories Montres de Vinted : 97 (homme) et 22 (femme)
+    return 'https://www.vinted.fr/catalog?' + new URLSearchParams([['search_text', q], ['catalog[]', '97'], ['catalog[]', '22'], ['price_to', String(m)], ['currency', 'EUR'], ['order', 'newest_first']]);
   }
   if (site === 'lbc') {
     return 'https://www.leboncoin.fr/recherche?' + new URLSearchParams({ text: q, price: 'min-' + m, sort: 'time', order: 'desc' });
@@ -38,13 +39,20 @@ function siteDeUrl(url) {
   return null;
 }
 
-const EXCLU = ['quartz', 'solaire', 'solar', 'eco-drive', 'eco drive', 'connectee', 'smartwatch', 'montre connect', 'carree', 'square', 'rectang', 'tank ', 'tonneau',
+const MONTRE = ['montre', 'watch', 'automatique', 'automatic', 'mecanique', 'mechanical', 'remontage', 'chronographe', 'chronograph', 'self-winding', 'selfwinding', 'hand wound'];
+const MARQUES = ['orient', 'seiko', 'timex', 'seagull', 'vostok', 'tissot', 'hamilton', 'citizen', 'bulova', 'yema', 'certina', 'mido', 'raketa', 'poljot', 'slava', 'pobeda', 'sturmanskie', 'zodiac', 'dugena', 'herbelin', 'edox', 'oris', 'junghans', 'sekonda', 'longines', 'omega', 'charlie paris', 'bambino', 'sistem51'];
+const EXCLU = ['batterie', 'outil', 'horlogerie', ' lot ', 'croquette', 'distributeur', 'fontaine', 'veste', 'parka', 'manteau', 'jacket', 'maillot', 'pull', 'sweat', 't-shirt', 'chaussure', 'sac ', 'remontoir', 'watch winder', 'ecrin', 'boite de montre', 'presentoir', 'lot de', 'cadran seul', 'dial only', 'mouvement seul', 'movement only', 'bracelet pour', 'strap for', 'pieces detachees', 'aiguilles', 'couronne seule', 'quartz', 'solaire', 'solar', 'eco-drive', 'eco drive', 'connectee', 'smartwatch', 'montre connect', 'carree', 'square', 'rectang', 'tank ', 'tonneau',
   'pour pieces', 'for parts', 'hors service', 'ne fonctionne pas', 'ne marche pas', 'en panne', 'bracelet seul', 'bracelet uniquement', 'boite seule', 'boite vide', 'replique', 'replica', 'copie', 'pile '];
 
-function garder(item, max) {
+// q : recherche d'origine ; catMontres : la page était limitée à la catégorie Montres du site.
+function garder(item, max, q, catMontres) {
   if (!item || !item.id || !item.t || !(item.p > 0)) return false;
   if (max && item.p > max) return false;
   const t = norm(item.t) + ' ';
+  if (/^(cadran|dial|mouvement|movement|bracelet|strap|boitier|case|lot) /.test(t)) return false;
+  const motQ = norm(q).split(' ')[0];
+  // Hors catégorie Montres, le titre doit dire que c'est une montre (« Hamilton » seul peut être une poussette ou un disque).
+  if (!MONTRE.some(m => t.includes(m)) && !(catMontres && (MARQUES.some(m => t.includes(m)) || (motQ && motQ.length > 2 && motQ !== 'montre' && t.includes(motQ))))) return false;
   return !EXCLU.some(m => t.includes(m));
 }
 
