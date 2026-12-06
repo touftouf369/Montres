@@ -1940,7 +1940,7 @@ function recoHTML(){const pf=profile();return st.reco.map(id=>BY[id]).filter(Boo
 
 function home(){
  const tc=tasteChips();const nl=P.likes.length;
- app.innerHTML=`<div class="band">${nav('home')}<p class="lede">${NM} modèles de montres mécaniques rondes (${W.length} coloris), dont ${new Set(W.filter(w=>w.strap==='cuir').map(w=>w.model)).size} sur cuir. Likez celles qui vous plaisent : la sélection « Pour vous » s'adapte, et l'œil les garde dans votre liste avec leur prix.</p></div>
+ app.innerHTML=`<div class="band">${nav('home')}<p class="lede">${NM} modèles de montres mécaniques rondes (${W.filter(w=>!w.ext).length} coloris), dont ${new Set(W.filter(w=>!w.ext&&w.strap==='cuir').map(w=>w.model)).size} sur cuir. Likez celles qui vous plaisent : la sélection « Pour vous » s'adapte, et l'œil les garde dans votre liste avec leur prix.</p></div>
  <section class="band" style="padding-top:0"><div class="sec-h"><div><h2>Pour vous</h2>
  ${nl?`<div class="taste"><span class="brand" style="align-self:center">D'après vos ${nl} like${nl>1?'s':''} :</span>${tc.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'<span class="brand">likez-en encore quelques-unes</span>'}</div>`:`<p class="lede" style="margin-top:4px">Tout le catalogue, dans un ordre varié. Appuyez sur ♥ : l'ordre suit ensuite vos goûts.</p>`}</div>
  <button class="btn red" data-refresh>Actualiser</button></div>
@@ -2037,7 +2037,7 @@ function galerieJS(w){const s=document.getElementById('strip'),ctr=document.getE
  s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}}}
 function detailExt(w,others){
  const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const a=w.attrs||{};
- const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],['Cadran (déduit)',w.color],['Remontage (déduit)',w.type],['Complication (déduite)',w.comp!=='sans'?w.comp:''],['Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
+ const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],['Cadran (déduit)',w.color],['Remontage (déduit)',w.type],['Complication (déduite)',w.comp!=='sans'?w.comp:''],[w.strapPhoto?'Bracelet (d\'après la photo)':'Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
  app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
  <div class="det">${galerie(w)}
  <div><span class="brand">${esc(w.brand)} · annonce ${esc(w.src)}</span><h1 style="font-size:clamp(26px,3.6vw,40px)">${esc(w.mname)}</h1>

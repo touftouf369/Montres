@@ -1940,7 +1940,7 @@ function recoHTML(){const pf=profile();return st.reco.map(id=>BY[id]).filter(Boo
 
 function home(){
  const tc=tasteChips();const nl=P.likes.length;
- app.innerHTML=`<div class="band">${nav('home')}<p class="lede">${NM} modèles de montres mécaniques rondes (${W.length} coloris), dont ${new Set(W.filter(w=>w.strap==='cuir').map(w=>w.model)).size} sur cuir. Likez celles qui vous plaisent : la sélection « Pour vous » s'adapte, et l'œil les garde dans votre liste avec leur prix.</p></div>
+ app.innerHTML=`<div class="band">${nav('home')}<p class="lede">${NM} modèles de montres mécaniques rondes (${W.filter(w=>!w.ext).length} coloris), dont ${new Set(W.filter(w=>!w.ext&&w.strap==='cuir').map(w=>w.model)).size} sur cuir. Likez celles qui vous plaisent : la sélection « Pour vous » s'adapte, et l'œil les garde dans votre liste avec leur prix.</p></div>
  <section class="band" style="padding-top:0"><div class="sec-h"><div><h2>Pour vous</h2>
  ${nl?`<div class="taste"><span class="brand" style="align-self:center">D'après vos ${nl} like${nl>1?'s':''} :</span>${tc.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'<span class="brand">likez-en encore quelques-unes</span>'}</div>`:`<p class="lede" style="margin-top:4px">Tout le catalogue, dans un ordre varié. Appuyez sur ♥ : l'ordre suit ensuite vos goûts.</p>`}</div>
  <button class="btn red" data-refresh>Actualiser</button></div>
@@ -2011,8 +2011,8 @@ const DISC=['tissot automatique','hamilton automatique','lip automatique','citiz
 let discI=0;try{discI=+localStorage.getItem('mw-disc')||0}catch(e){}
 const discGarde=(x,q)=>{const t=bkey(x.t);const m=bkey(q).split(' ')[0];return !BRANDS.some(b=>t.includes(bkey(b)))&&(m==='montre'||t.includes(m))};
 function discHTML(){if(st.q.trim()||!window.montres)return '';const vis=new Set(filtered().map(w=>w.id));const n=EXT.filter(w=>vis.has(w.id)).length;const cache=EXT.filter(w=>w.strap==='?'&&w.usedE[0]<=st.max).length;const fr=tAct?EXT.filter(w=>vis.has(w.id)&&!avant.has(w.id)).length:0;
- const att=Object.values(ETAT).some(e=>e&&e.niveau==='charge');
- return `<p class="hnote" style="margin:0 0 14px">${fr?`<b>${fr} nouvelle${fr>1?'s':''} montre${fr>1?'s':''}</b> en tête de liste. `:tAct&&Date.now()-tAct<9e4?'<b>Recherche de nouvelles montres sur Vinted et Leboncoin…</b> ':''}${n?`${n} montre${n>1?'s':''} d'autres marques trouvée${n>1?'s':''} sur Vinted et Leboncoin dans la liste (prix de l'annonce).`:`« Actualiser » cherche aussi d'autres marques sur Vinted et Leboncoin (Tissot, Hamilton, Lip, Raketa…).`}${st.strap==='cuir'&&cache?` ${cache} autre${cache>1?'s':''} masquée${cache>1?'s':''} : l'annonce ne précise pas le bracelet${autoF?' (l\'appli ouvre les plus récentes pour le vérifier)':''}. <button class="btn" data-strap="tous" style="padding:4px 10px;font-size:13px">Voir tous les bracelets</button>`:''}</p>`}
+ const vis2=ETAT.vision;const vtxt=vis2&&vis2.niveau==='charge'?' '+esc(vis2.texte)+'.':vis2&&vis2.niveau==='erreur'?' '+esc(vis2.texte)+'.':'';const enAn=EXT.filter(w=>w.strap==='?'&&!w.photoV).length;
+ return `<p class="hnote" style="margin:0 0 14px">${fr?`<b>${fr} nouvelle${fr>1?'s':''} montre${fr>1?'s':''}</b> en tête de liste. `:tAct&&Date.now()-tAct<9e4?'<b>Recherche de nouvelles montres sur Vinted et Leboncoin…</b> ':''}${n?`${n} montre${n>1?'s':''} d'autres marques trouvée${n>1?'s':''} sur Vinted et Leboncoin dans la liste (prix de l'annonce).`:`« Actualiser » cherche aussi d'autres marques sur Vinted et Leboncoin (Tissot, Hamilton, Lip, Raketa…).`}${st.strap==='cuir'&&cache?` ${cache} autre${cache>1?'s':''} masquée${cache>1?'s':''} : l'annonce ne précise pas le bracelet${autoF||enAn?` (${enAn?'analyse des photos en cours'+(autoF?', puis ':''):''}${autoF?'vérification dans les annonces les plus récentes':''})`:''}. <button class="btn" data-strap="tous" style="padding:4px 10px;font-size:13px">Voir tous les bracelets</button>`:''}${vtxt}</p>`}
 const COUL=[['noir',/\bnoir|black/],['blanc',/\bblanc|white/],['bleu',/\bbleu|blue|navy/],['vert',/\bvert\b|green/],['crème',/creme|beige|champagne|ivoire|cream|panda/],['saumon',/saumon|salmon/],['rouge',/\brouge|\bred\b|bordeaux/],['gris',/\bgris|grey|gray|anthracite/],['argent',/argent|silver/]];
 const cap=s=>s.replace(/(^|[\s-])(\p{L})/gu,(a,b,c)=>b+c.toUpperCase());
 function ficheDe(x,q){
@@ -2024,16 +2024,17 @@ function ficheDe(x,q){
  const style=/chrono/.test(tt)?'chrono':/squelet|skeleton|open heart|coeur ouvert/.test(tt)?'squelette':/plong|diver|dive\b|submariner|amphibia|200 ?m\b|300 ?m\b/.test(tt)?'plongée':/pilot|aviat|flieger/.test(tt)?'pilote':/field|terrain|militaire|military|khaki|army/.test(tt)?'terrain':'habillée';
  const comp=style==='chrono'?'chronographe':/jour.?date|day.?date/.test(tt)?'jour-date':/\bdate\b|dateur/.test(tt)?'date':/\bgmt\b/.test(tt)?'GMT':/open heart|coeur ouvert/.test(tt)?'cœur ouvert':/petite seconde|small second/.test(td)?'petite seconde':'sans';
  const type=/manuel|remontage|hand.?wound|manual|mecanique a remontage/.test(td)&&!/automati/.test(tt)?'Remontage manuel':/automati|\bauto\b/.test(td)?'Automatique':'Mécanique';
- const strap=/cuir|leather/.test(tt+' '+bkey(a.matiere||''))?'cuir':/bracelet (en )?(acier|metal|inox)|milanais|jubile|maillons|steel bracelet/.test(td)?'acier':/cuir|leather/.test(td)?'cuir':'?';
+  let strap=/cuir|leather/.test(tt+' '+bkey(a.matiere||''))?'cuir':/bracelet (en )?(acier|metal|inox)|milanais|jubile|maillons|steel bracelet/.test(td)?'acier':/cuir|leather/.test(td)?'cuir':'?';
  let d=null,dTxt='';const md=(x.t+' '+(x.desc||'')).match(/\b(\d{2}(?:[.,]\d)?) ?mm\b/i);
  if(md){d=Math.round(parseFloat(md[1].replace(',','.')));if(d<28||d>50)d=null}
  const tl=(x.taille||a.taille||'').match(/(\d{2})\D+(\d{2}) ?mm/);if(!d&&tl){d=Math.round((+tl[1]+ +tl[2])/2);dTxt=tl[1]+'–'+tl[2]+' mm'}
+ let strapPhoto=false;const ph=x.photo&&x.photo.v;if(strap==='?'&&ph&&ph!=='?'){strap={L:'cuir',M:'acier',F:'tissu/caoutchouc'}[ph];strapPhoto=true}
  const color=(COUL.find(([c,r])=>r.test(tt))||COUL.find(([c,r])=>r.test(td))||['autre'])[0];
  const imgs=(x.imgs&&x.imgs.length?x.imgs:[x.img]).filter(Boolean);
  const id='x-'+x.id;
- return {id,model:id,ext:true,brand,name,mname:name.slice(0,80),cname:'',ref:'',hex:'#888',style,color,case:/\bdore|gold|plaqu/.test(tt)?'doré':'acier',num:/romain|roman/.test(td)?'romains':/arab/.test(td)?'arabes':'index',comp,d,dTxt,type,strap,mvt:'',wr:'',glass:'',vis:'',
+ return {id,model:id,ext:true,strapPhoto,photoV:ph||'',brand,name,mname:name.slice(0,80),cname:'',ref:'',hex:'#888',style,color,case:/\bdore|gold|plaqu/.test(tt)?'doré':'acier',num:/romain|roman/.test(td)?'romains':/arab/.test(td)?'arabes':'index',comp,d,dTxt,type,strap,mvt:'',wr:'',glass:'',vis:'',
   n:Math.max(1,imgs.length),imgs,usedE:[x.p,x.p],newRange:null,url:x.u,src:x.site==='vinted'?'Vinted':'Leboncoin',etat:x.c||a.etat||'',ship:x.ship,prev:x.prev,nouv:!!x.n,first:x.first,desc:x.desc||'',attrs:a,fiche:x.fiche||'',sid:x.id}}
-let EXT=[],extSig='',tAct=0,autoF=0,avant=new Set();const ficheDem=new Set();
+let EXT=[],extSig='',tAct=0,autoF=0,avant=new Set();const ficheDem=new Set(),photoDem=new Set();
 function integrer(){
  for(const w of EXT){delete BY[w.id];delete MOD[w.model]}
  for(let i=W.length-1;i>=0;i--)if(W[i].ext)W.splice(i,1);
@@ -2046,6 +2047,7 @@ function integrer(){
  dl.sort((a,b)=>Date.parse(b[0].first)-Date.parse(a[0].first));
  let nd=0;for(const [x,q] of dl){if(nd>=150)break;if(ok(x)){out.push(ficheDe(x,q));nd++}}
  EXT=out;for(const w of out){W.push(w);BY[w.id]=w;MOD[w.model]=[w];if(tAct&&!avant.has(w.id)&&!st.seen.has(w.model))st.noise[w.model]=2+Math.random()*.1;else if(st.noise[w.model]==null)st.noise[w.model]=Math.random()}
+ if(window.montres&&window.montres.photos){const l=out.filter(w=>w.strap==='?'&&!w.photoV&&!photoDem.has(w.sid)&&w.usedE[0]<=Math.max(st.max,200)).map(w=>{photoDem.add(w.sid);return {id:w.sid,img:STORE.items[w.sid]&&STORE.items[w.sid].img}}).filter(x=>x.img);if(l.length)window.montres.photos(l)}
  if(autoF&&Date.now()-autoF<6e5&&st.strap==='cuir'&&window.montres){const c=out.filter(w=>w.strap==='?'&&!w.fiche&&!ficheDem.has(w.id)&&w.usedE[0]<=st.max&&!P.nope.includes(w.id)).sort((a,b)=>Date.parse(b.first)-Date.parse(a.first));for(const w of c){if(ficheDem.size>=autoN)break;ficheDem.add(w.id);window.montres.fiche(w.url,true)}}
  const s=out.map(w=>w.id+':'+w.usedE[0]+':'+w.strap).join(',');const ch=s!==extSig;extSig=s;return ch}
 const fsig=w=>w?w.id+'|'+w.n+'|'+(w.desc||'').length:'';
@@ -2110,7 +2112,7 @@ function galerieJS(w){const s=document.getElementById('strip'),ctr=document.getE
  s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}}}
 function detailExt(w,others){
  const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const a=w.attrs||{};
- const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],['Cadran (déduit)',w.color],['Remontage (déduit)',w.type],['Complication (déduite)',w.comp!=='sans'?w.comp:''],['Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
+ const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],['Cadran (déduit)',w.color],['Remontage (déduit)',w.type],['Complication (déduite)',w.comp!=='sans'?w.comp:''],[w.strapPhoto?'Bracelet (d\'après la photo)':'Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
  app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
  <div class="det">${galerie(w)}
  <div><span class="brand">${esc(w.brand)} · annonce ${esc(w.src)}</span><h1 style="font-size:clamp(26px,3.6vw,40px)">${esc(w.mname)}</h1>

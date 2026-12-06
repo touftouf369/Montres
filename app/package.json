@@ -1,7 +1,7 @@
 {
   "name": "montres-desktop",
   "productName": "Montres",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "Montres : le comparateur de montres mécaniques, avec Vinted et Leboncoin dans la même fenêtre.",
   "main": "main.js",
   "private": true,

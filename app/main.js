@@ -144,6 +144,7 @@ function creer() {
     icon: path.join(__dirname, 'icone.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload-shell.js'), contextIsolation: true, sandbox: true }
   });
+  win.on('closed', () => { if (vwin && !vwin.isDestroyed()) vwin.destroy(); });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'shell.html'));
 
@@ -177,6 +178,54 @@ ipcMain.on('nav', (e, quoi) => {
 });
 ipcMain.on('chercher', (e, d) => { if (d && typeof d.q === 'string') demander(d.site, d.q.slice(0, 120), d.max, !!d.force); if (d && d.montrer) montrer(d.site); });
 ipcMain.on('ouvrir', (e, url) => { const s = M.siteDeUrl(url); if (s) { vues[s].webContents.loadURL(url); montrer(s); } else if (/^https:\/\//.test(url)) shell.openExternal(url); });
+// ---------- analyse des photos (bracelet cuir / métal / tissu) ----------
+const TEXTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'textemb.json'), 'utf8'));
+let vwin = null, vpret = null, vEnCours = false;
+const vFile = [], vAttente = new Map(), vDem = new Set();
+function fenetreVision() {
+  if (vwin && !vwin.isDestroyed()) return vpret;
+  vwin = new BrowserWindow({ show: false, webPreferences: { partition: 'persist:vision', preload: path.join(__dirname, 'preload-vision.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+  vpret = new Promise(r => ipcMain.once('vision:pret', e => { e.sender.send('vision:textes', TEXTES); r(); }));
+  vwin.loadFile(path.join(__dirname, 'vision.html'));
+  return vpret;
+}
+ipcMain.on('vision:progres', (e, p) => {
+  if (p.status === 'progress' && /\.onnx$/.test(p.file)) majEtat('vision', `Téléchargement du modèle d'analyse des photos (une seule fois, 100 Mo) : ${Math.round(p.progress)} %`, 'charge');
+});
+ipcMain.on('vision:resultat', (e, r) => { const f = r && vAttente.get(r.id); if (f) { vAttente.delete(r.id); f(r); } });
+function demanderPhotos(liste) {
+  for (const x of liste || []) {
+    if (!x || typeof x.id !== 'string' || !/^https:\/\//.test(x.img || '')) continue;
+    const it = store.items[x.id];
+    if (!it || it.photo || vDem.has(x.id) || vFile.length >= 80) continue;
+    vDem.add(x.id); vFile.push({ id: x.id, img: x.img });
+  }
+  pomperPhotos();
+}
+let tEnvoi = null;
+async function pomperPhotos() {
+  if (vEnCours || !vFile.length) return;
+  vEnCours = true;
+  const j = vFile.shift();
+  try {
+    await fenetreVision();
+    const r = await net.fetch(j.img, { headers: { 'User-Agent': UA } });
+    if (!r.ok) throw new Error('photo ' + r.status);
+    const buf = await r.arrayBuffer();
+    const res = await new Promise(ok => { vAttente.set(j.id, ok); vwin.webContents.send('vision:image', { id: j.id, buf, type: r.headers.get('content-type') }); setTimeout(() => { if (vAttente.delete(j.id)) ok({ err: 'délai dépassé' }); }, 15 * 60e3); });
+    if (res.s && store.items[j.id]) {
+      const tri = Object.entries(res.s).sort((a, b) => b[1] - a[1]);
+      const marge = tri[0][1] - tri[1][1];
+      store.items[j.id].photo = { v: marge >= 0.004 ? tri[0][0] : '?', m: +marge.toFixed(4) };
+      sauver();
+      clearTimeout(tEnvoi); tEnvoi = setTimeout(() => envoyer('store', store), 800);
+      majEtat('vision', 'Photos analysées', 'ok');
+    } else if (res.err) majEtat('vision', 'Analyse des photos impossible : ' + res.err, 'erreur');
+  } catch (e) { majEtat('vision', 'Analyse des photos impossible : ' + String(e.message || e).slice(0, 120), 'erreur'); }
+  vEnCours = false;
+  setTimeout(pomperPhotos, 50);
+}
+ipcMain.on('photos', (e, l) => demanderPhotos(Array.isArray(l) ? l.slice(0, 200) : []));
 ipcMain.on('fiche', (e, d) => { if (d && typeof d.url === 'string') demanderFiche(d.url, !!d.auto); });
 ipcMain.handle('store', () => store);
 

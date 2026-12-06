@@ -1,6 +1,6 @@
 {
-  "version": "1.0.9",
+  "version": "1.1.0",
   "electron": "45.6.1",
-  "sha256": "3ea17a0e394cbcf97f49df95642cfaa55d77a95a86ab58d6d955763e1f849b48",
-  "notes": "Actualiser : les nouvelles montres trouvées passent en tête de liste. Avec le filtre Cuir, l'appli ouvre les annonces les plus récentes pour vérifier le bracelet."
+  "sha256": "1258299da6fd7056eb67aa85eb06ec14254d8a122889e74c1804a16e4d15982f",
+  "notes": "L'appli regarde la photo des annonces pour deviner si le bracelet est en cuir, en métal ou en tissu/caoutchouc (analyse sur votre PC ; modèle de 100 Mo téléchargé une seule fois)."
 }

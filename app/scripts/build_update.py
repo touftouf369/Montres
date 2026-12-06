@@ -3,7 +3,7 @@ Usage : python scripts/build_update.py <dossier de sortie> "notes en français"
 """
 import hashlib, json, os, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FICHIERS = ['main.js', 'marches.js', 'extraire.js', 'update.js', 'preload-app.js', 'preload-shell.js', 'shell.html', 'icone.ico']
+FICHIERS = ['main.js', 'marches.js', 'extraire.js', 'update.js', 'preload-app.js', 'preload-shell.js', 'shell.html', 'icone.ico', 'vision.html', 'vision.js', 'preload-vision.js', 'textemb.json', 'vendor/transformers.min.js', 'vendor/transformers-LICENSE']
 ELECTRON = '45.6.1'
 out = sys.argv[1]; notes = sys.argv[2] if len(sys.argv) > 2 else ''
 os.makedirs(out, exist_ok=True)
