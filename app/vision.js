@@ -19,8 +19,9 @@ window.vision.surImage(async ({ id, buf, type }) => {
     const im = await RawImage.fromBlob(new Blob([buf], { type: type || 'image/jpeg' }));
     const o = await vm(await proc(im));
     const e = norm(Array.from(o.pooler_output.data));
+    // Pour chaque question (bracelet, cadran, complication) : la description la plus proche de la photo.
     const s = {};
-    for (const k in T) s[k] = Math.max(...T[k].map(t => t.reduce((a, x, j) => a + x * e[j], 0)));
+    for (const g in T) { s[g] = {}; for (const k in T[g]) s[g][k] = Math.max(...T[g][k].map(t => t.reduce((a, x, j) => a + x * e[j], 0))); }
     window.vision.resultat({ id, s });
   } catch (err) {
     prep = prep && vm ? prep : null;

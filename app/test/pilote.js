@@ -47,6 +47,10 @@ module.exports = (app, get) => {
     vues.comparateur.webContents.on('console-message', e => { if (e.level === 'error') errs.push(e.message); });
     const cw = vues.comparateur.webContents;
     await new Promise(r => setTimeout(r, 2500));
+    await cw.executeJavaScript("localStorage.setItem('mw-disc','10');location.reload()");
+    await new Promise(r => setTimeout(r, 3000));
+    log('accueil, goûts :', (await cw.executeJavaScript("(document.querySelector('.taste')||{}).innerText||'aucun'")).replace(/\n+/g,' '));
+    log('accueil, 6 premières :', (await cw.executeJavaScript("[...document.querySelectorAll('#grid .card')].slice(0,6).map(c=>c.querySelector('h3').textContent+' ['+(c.dataset.why||'')+']').join(' | ')")));
     await cw.executeJavaScript("location.hash='m-orient-tac00009n0'");
     await new Promise(r => setTimeout(r, 14000));
     const st = get().store;
@@ -95,7 +99,7 @@ module.exports = (app, get) => {
     await snap(cw, 'app-fiche-annonce-sim.png');
     for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 5000)); const it = Object.values(get().store.items); if (it.filter(x => x.photo).length >= 12) break; }
     const its = Object.values(get().store.items).filter(x => x.photo);
-    log('photos analysées :', its.length, its.map(x => x.photo.v + '(' + x.photo.m + ') ' + x.t.slice(0, 40)).join(' || ').slice(0, 2500));
+    log('photos analysées :', its.length, its.map(x => x.photo.v + '/' + x.photo.dial + '/' + x.photo.comp + ' ' + x.t.slice(0, 40)).join(' || ').slice(0, 2500));
     await cw.executeJavaScript("location.hash=''");await new Promise(r => setTimeout(r, 1200));await cw.executeJavaScript("document.querySelector('[data-strap=cuir]').click()");
     await new Promise(r => setTimeout(r, 1500));
     log('cuir après photos :', await cw.executeJavaScript("document.getElementById('disc').innerText+' || '+[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).map(c=>c.querySelector('h3').textContent).join(' | ')"));

@@ -1882,12 +1882,17 @@ function startPoll(){pollN=0;clearTimeout(pollT);const tick=async()=>{pollN++;if
 function reshuffle(){st.noise={};Object.keys(MOD).forEach(m=>st.noise[m]=Math.random());st.recoRound++}
 reshuffle();
 // ---------- taste ----------
-function profile(){const pf={};const add=(id,k)=>{const w=BY[id];if(!w)return;for(const [t,v] of Object.entries(feats(w))){const key=t+':'+v;pf[key]=(pf[key]||0)+k}};P.likes.forEach(id=>add(id,1));P.nope.forEach(id=>add(id,-.7));const n=P.likes.length+1;for(const k in pf)pf[k]/=n;return pf}
+// Style de départ, d'après les favoris Vinted envoyés le 28 décembre 2026 : montres habillées classiques,
+// cuir brun ou noir, cadran blanc ou crème, phase de lune / cœur ouvert, chiffres romains.
+const STYLE={'style:habillée':1,'strap:cuir':1,'color:blanc':.8,'color:crème':.6,'comp:phase de lune':.8,'comp:cœur ouvert':.6,'style:squelette':.4,'num:romains':.6,'size:39–40 mm':.3,'size:41–42 mm':.2};
+let BASE=true;try{BASE=localStorage.getItem('mw-base')!=='0'}catch(e){}
+const hasTaste=()=>P.likes.length>0||BASE;
+function profile(){const pf={};if(BASE)for(const k in STYLE)pf[k]=STYLE[k]*1.5;const add=(id,k)=>{const w=BY[id];if(!w)return;for(const [t,v] of Object.entries(feats(w))){const key=t+':'+v;pf[key]=(pf[key]||0)+k}};P.likes.forEach(id=>add(id,1));P.nope.forEach(id=>add(id,-.7));const n=P.likes.length+(BASE?1.5:1);for(const k in pf)pf[k]/=n;return pf}
 function score(w,pf){let s=0;for(const [t,v] of Object.entries(feats(w)))s+=(pf[t+':'+v]||0)*IMP[t];return s}
 function tasteChips(){const pf=profile();return Object.entries(pf).filter(([k,v])=>v>.34).sort((a,b)=>b[1]*IMP[b[0].split(':')[0]]-a[1]*IMP[a[0].split(':')[0]]).slice(0,6).map(([k])=>{const [t,v]=k.split(':');return LBL[t]+v})}
 function sim(a,b){let s=0,why=[];const fa=feats(a),fb=feats(b);for(const t in fa)if(fa[t]===fb[t]){s+=IMP[t];if(['style','color','comp','num','case'].includes(t))why.push(LBL[t]+fa[t])}s-=Math.abs((a.d||40)-(b.d||40))*.3;return{s,why:why.slice(0,3)}}
 function pickReco(){
- const pf=profile();const has=P.likes.length>0;
+ const pf=profile();const has=hasTaste();
  let cand=W.filter(w=>!P.likes.includes(w.id)&&!P.nope.includes(w.id)&&(st.strap==='tous'||w.strap==='cuir'));
  let fresh=cand.filter(w=>!st.shown.has(w.model));if(new Set(fresh.map(w=>w.model)).size<6){st.shown.clear();fresh=cand}
  const ranked=fresh.map(w=>({w,s:has?score(w,pf)+Math.random()*1.2:Math.random()})).sort((a,b)=>b.s-a.s);
@@ -1916,13 +1921,13 @@ function card(w,why){
 function filtered(){
  const pf=profile();
  const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
- const has=P.likes.length>0,reco=st.sort==='reco';
+ const has=hasTaste(),reco=st.sort==='reco';
  const vk=w=>has?-score(w,pf):cmpPrice(w);
  const best={};for(const w of ok){const b=best[w.model];if(!b||vk(w)<vk(b))best[w.model]=w}
  const mk=w=>reco?-(has?score(w,pf)+st.noise[w.model]*1.2-(st.seen.has(w.model)?4:0):st.noise[w.model]-(st.seen.has(w.model)?2:0)):cmpPrice(w);
  return Object.values(best).sort((a,b)=>mk(a)-mk(b));
 }
-function whyFor(w){if(!P.likes.length||st.sort!=='reco')return '';const best=P.likes.map(l=>BY[l]).filter(l=>l&&l.model!==w.model).map(l=>({l,...sim(w,l)})).sort((a,b)=>b.s-a.s)[0];return best&&best.why.length?'comme '+best.l.mname.split(' ').slice(0,3).join(' ')+' : '+best.why.slice(0,2).join(', '):''}
+function whyFor(w){if(st.sort!=='reco')return '';if(!P.likes.length){if(!BASE)return '';const f=feats(w);const m=Object.keys(STYLE).filter(k=>{const [a,v]=k.split(':');return f[a]===v&&STYLE[k]>=.6}).map(k=>{const [a,v]=k.split(':');return LBL[a]+v});return m.length>=2?'votre style : '+m.slice(0,3).join(', '):''}const best=P.likes.map(l=>BY[l]).filter(l=>l&&l.model!==w.model).map(l=>({l,...sim(w,l)})).sort((a,b)=>b.s-a.s)[0];return best&&best.why.length?'comme '+best.l.mname.split(' ').slice(0,3).join(' ')+' : '+best.why.slice(0,2).join(', '):''}
 function emptyHTML(){
  const q=st.q.trim();
  if(q){const any=new Set(W.filter(matchQ).map(w=>w.model)).size;
@@ -1942,7 +1947,7 @@ function home(){
  const tc=tasteChips();const nl=P.likes.length;
  app.innerHTML=`<div class="band">${nav('home')}<p class="lede">${NM} modèles de montres mécaniques rondes (${W.filter(w=>!w.ext).length} coloris), dont ${new Set(W.filter(w=>!w.ext&&w.strap==='cuir').map(w=>w.model)).size} sur cuir. Likez celles qui vous plaisent : la sélection « Pour vous » s'adapte, et l'œil les garde dans votre liste avec leur prix.</p></div>
  <section class="band" style="padding-top:0"><div class="sec-h"><div><h2>Pour vous</h2>
- ${nl?`<div class="taste"><span class="brand" style="align-self:center">D'après vos ${nl} like${nl>1?'s':''} :</span>${tc.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'<span class="brand">likez-en encore quelques-unes</span>'}</div>`:`<p class="lede" style="margin-top:4px">Tout le catalogue, dans un ordre varié. Appuyez sur ♥ : l'ordre suit ensuite vos goûts.</p>`}</div>
+ ${nl||BASE?`<div class="taste"><span class="brand" style="align-self:center">${nl?`D'après vos ${nl} like${nl>1?'s':''}${BASE?' et vos favoris Vinted':''} :`:'Votre style (favoris Vinted) :'}</span>${tc.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'<span class="brand">likez-en encore quelques-unes</span>'}<button class="btn" data-base style="padding:4px 10px;font-size:13px">Oublier mon style Vinted</button></div>`:`<p class="lede" style="margin-top:4px">Tout le catalogue, dans un ordre varié. Appuyez sur ♥ : l'ordre suit ensuite vos goûts. <button class="btn" data-rebase style="padding:4px 10px;font-size:13px">Reprendre mon style Vinted</button></p>`}</div>
  <button class="btn red" data-refresh>Actualiser</button></div>
  <div class="filters"><label class="search" for="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="Marque, modèle, référence… (ex. Seagull, Bambino)" value="${esc(st.q)}" autocomplete="off"><button data-clearq aria-label="Effacer" ${st.q?'':'hidden'}>×</button></label><span class="brand" id="nres"></span></div>
  <div class="filters"><div class="seg" role="group" aria-label="Bracelet">${[['cuir','Cuir'],['tous','Tous bracelets']].map(([v,l])=>`<button data-strap="${v}" aria-pressed="${st.strap===v}">${l}</button>`).join('')}</div>
@@ -2037,7 +2042,7 @@ function galerieJS(w){const s=document.getElementById('strip'),ctr=document.getE
  s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}}}
 function detailExt(w,others){
  const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const a=w.attrs||{};
- const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],['Cadran (déduit)',w.color],['Remontage (déduit)',w.type],['Complication (déduite)',w.comp!=='sans'?w.comp:''],[w.strapPhoto?'Bracelet (d\'après la photo)':'Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
+ const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],[w.colorPhoto?'Cadran (d\'après la photo)':'Cadran (déduit)',w.color!=='autre'?w.color:''],['Remontage (déduit)',w.type],[w.compPhoto?'Complication (d\'après la photo)':'Complication (déduite)',w.comp!=='sans'?w.comp:''],[w.strapPhoto?'Bracelet (d\'après la photo)':'Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
  app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
  <div class="det">${galerie(w)}
  <div><span class="brand">${esc(w.brand)} · annonce ${esc(w.src)}</span><h1 style="font-size:clamp(26px,3.6vw,40px)">${esc(w.mname)}</h1>
@@ -2083,6 +2088,8 @@ app.addEventListener('click',e=>{
  if(b&&b.hasAttribute('data-unnope')){P.nope=[];persist();rerender(true);return}
  if(b&&b.hasAttribute('data-refresh')){const vis=filtered();vis.slice(0,12).forEach(w=>st.seen.add(w.model));if(vis.filter(w=>!st.seen.has(w.model)).length<4)st.seen=new Set(vis.slice(0,12).map(w=>w.model));reshuffle();if(st.sort!=='reco'){st.sort='reco';return rerender(true)}document.getElementById('grid').innerHTML=gridHTML();toast(P.likes.length?'Nouvelle sélection selon vos goûts':'Nouvelle sélection');scrollTo({top:document.getElementById('grid').getBoundingClientRect().top+scrollY-160,behavior:'smooth'});return}
  if(b&&b.hasAttribute('data-clearq')){st.q='';rerender(true);document.getElementById('q').focus();return}
+ if(b&&b.hasAttribute('data-rebase')){BASE=true;try{localStorage.setItem('mw-base','1')}catch(e){}return rerender(true)}
+ if(b&&b.hasAttribute('data-base')){BASE=false;try{localStorage.setItem('mw-base','0')}catch(e){}toast('Style de départ oublié : seuls vos likes comptent');return rerender(true)}
  if(b&&b.hasAttribute('data-reset')){Object.assign(st,{strap:'tous',style:'tous',mode:'occasion',max:Math.max(st.max,200),vis:false});return rerender(true)}
  if(b&&b.hasAttribute('data-vis')){st.vis=!st.vis;return rerender(true)}
  if(b&&b.dataset.strap){st.strap=b.dataset.strap;return rerender(true)}

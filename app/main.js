@@ -197,7 +197,7 @@ function demanderPhotos(liste) {
   for (const x of liste || []) {
     if (!x || typeof x.id !== 'string' || !/^https:\/\//.test(x.img || '')) continue;
     const it = store.items[x.id];
-    if (!it || it.photo || vDem.has(x.id) || vFile.length >= 80) continue;
+    if (!it || (it.photo && it.photo.dial) || vDem.has(x.id) || vFile.length >= 80) continue;
     vDem.add(x.id); vFile.push({ id: x.id, img: x.img });
   }
   pomperPhotos();
@@ -214,9 +214,9 @@ async function pomperPhotos() {
     const buf = await r.arrayBuffer();
     const res = await new Promise(ok => { vAttente.set(j.id, ok); vwin.webContents.send('vision:image', { id: j.id, buf, type: r.headers.get('content-type') }); setTimeout(() => { if (vAttente.delete(j.id)) ok({ err: 'délai dépassé' }); }, 15 * 60e3); });
     if (res.s && store.items[j.id]) {
-      const tri = Object.entries(res.s).sort((a, b) => b[1] - a[1]);
-      const marge = tri[0][1] - tri[1][1];
-      store.items[j.id].photo = { v: marge >= 0.004 ? tri[0][0] : '?', m: +marge.toFixed(4) };
+      const choix = (g, seuil) => { const tri = Object.entries(res.s[g] || {}).sort((a, b) => b[1] - a[1]); if (tri.length < 2) return ['?', 0]; const m = tri[0][1] - tri[1][1]; return [m >= seuil ? tri[0][0] : '?', +m.toFixed(4)]; };
+      const [v, m] = choix('strap', 0.004), [dial, dm] = choix('dial', 0.003), [comp, cm] = choix('comp', 0.004);
+      store.items[j.id].photo = { v, m, dial, dm, comp, cm };
       sauver();
       clearTimeout(tEnvoi); tEnvoi = setTimeout(() => envoyer('store', store), 800);
       majEtat('vision', 'Photos analysées', 'ok');
