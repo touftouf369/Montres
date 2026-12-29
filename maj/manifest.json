@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "electron": "45.6.1",
-  "sha256": "d971931e6f3510d757aeb6f3ee4cbf89a9a0d6080966f929b4233ba986b0fcd4",
-  "notes": "Vos suggestions partent de votre style (montres habillées, cuir, cadran blanc ou crème, phase de lune, cœur ouvert). Actualiser cherche Orient Sun & Moon, Citizen, Certina, Lip, Corgeut… Les photos donnent aussi la couleur du cadran et la complication."
+  "sha256": "c4565fd5793ee1676b229f5a9a8500d9a89ab0194e0aea5dfa0f2b0523f0aece",
+  "notes": "Seules les annonces françaises sont gardées : les annonces Vinted venues d'autres pays (titre ou description en italien, espagnol, allemand, anglais…) sont écartées."
 }

@@ -44,6 +44,33 @@ const MARQUES = ['orient', 'seiko', 'timex', 'seagull', 'vostok', 'tissot', 'ham
 const EXCLU = ['batterie', 'outil', 'horlogerie', ' lot ', 'croquette', 'distributeur', 'fontaine', 'veste', 'parka', 'manteau', 'jacket', 'maillot', 'pull', 'sweat', 't-shirt', 'chaussure', 'sac ', 'remontoir', 'watch winder', 'ecrin', 'boite de montre', 'presentoir', 'lot de', 'cadran seul', 'dial only', 'mouvement seul', 'movement only', 'bracelet pour', 'strap for', 'pieces detachees', 'aiguilles', 'couronne seule', 'quartz', 'quarzo', 'quarz ', 'solaire', 'solar', 'eco-drive', 'eco drive', 'connectee', 'smartwatch', 'montre connect', 'carree', 'square', 'rectang', 'tank ', 'tonneau',
   'pour pieces', 'for parts', 'hors service', 'ne fonctionne pas', 'ne marche pas', 'en panne', 'bracelet seul', 'bracelet uniquement', 'boite seule', 'boite vide', 'replique', 'replica', 'copie', 'pile '];
 
+// Annonce étrangère : Vinted mêle aux résultats français des annonces d'autres pays sans dire d'où elles viennent.
+// On les reconnaît à leur langue (titre, puis description quand la fiche a été lue). Leboncoin n'a que des annonces françaises.
+const LANGUES = {
+  it: ['orologio', 'uomo', 'donna', 'automatico', 'cinturino', 'pelle', 'acciaio', 'quadrante', 'carica', 'nuovo', 'usato', 'con ', ' di ', ' della ', ' e '],
+  es: ['reloj', 'hombre', 'mujer', 'correa', 'cuero', 'acero', 'esfera', 'nuevo', 'usado', ' con ', ' del ', ' y '],
+  de: ['armbanduhr', 'herren', 'damen', 'uhr ', 'automatik', 'lederarmband', 'leder', 'edelstahl', 'zifferblatt', 'neu ', 'gebraucht', ' mit ', ' und ', ' der ', ' die '],
+  nl: ['horloge', 'heren', 'dames', 'leren', 'band ', ' met ', ' en ', ' van ', 'nieuw'],
+  pt: ['relogio', 'homem', 'mulher', 'pulseira', 'couro', ' com ', ' em ', 'novo'],
+  pl: ['zegarek', 'meski', 'damski', 'skorzany', ' z '],
+  cs: ['hodinky', 'panske', 'damske', 'kozeny'],
+  lt: ['laikrodis', 'vyriskas'],
+  hu: ['ora ', 'ferfi', 'karora'],
+  ro: ['ceas', 'barbati'],
+  en: ['mens ', "men's", 'womens', 'leather strap', 'stainless steel', 'brand new', ' with ', ' and ', ' for '],
+};
+const FR = ['montre', 'homme', 'femme', 'cuir', 'acier', 'cadran', 'neuve', 'neuf', 'bon etat', 'tres bon', ' avec ', ' pour ', ' et ', ' de ', ' en ', ' le ', ' la ', ' les ', ' du ', 'vendu', 'fonctionne'];
+function compte(t, mots) { let n = 0; for (const m of mots) if (t.includes(m)) n++; return n; }
+function etranger(item) {
+  if (!item || item.site === 'lbc') return false;
+  const titre = ' ' + norm(item.t) + ' ', desc = ' ' + norm(item.desc || '').slice(0, 600) + ' ';
+  const fr = compte(titre, FR) * 2 + compte(desc, FR);
+  let autre = 0;
+  for (const mots of Object.values(LANGUES)) autre = Math.max(autre, compte(titre, mots) * 2 + compte(desc, mots));
+  // Un mot étranger fort dans le titre (orologio, reloj, uhr…) suffit si rien n'y est français.
+  return autre >= 2 && autre > fr;
+}
+
 // q : recherche d'origine ; catMontres : la page était limitée à la catégorie Montres du site.
 function garder(item, max, q, catMontres) {
   if (!item || !item.id || !item.t || !(item.p > 0)) return false;
@@ -56,6 +83,7 @@ function garder(item, max, q, catMontres) {
   // « Hamilton » seul peut être une poussette, un livre ou un disque.
   const tailleMm = /\bmm\b/i.test(item.taille || '');
   if (!MONTRE.some(m => t.includes(m)) && !tailleMm) return false;
+  if (etranger(item)) return false;
   return !EXCLU.some(m => t.includes(m));
 }
 
@@ -93,4 +121,4 @@ function ficheDeUrl(url) {
   return m ? s + '-' + m[1] : null;
 }
 
-module.exports = { SITES, norm, urlRecherche, rechercheDeUrl, siteDeUrl, ficheDeUrl, garder, fusionner, EXCLU };
+module.exports = { etranger, SITES, norm, urlRecherche, rechercheDeUrl, siteDeUrl, ficheDeUrl, garder, fusionner, EXCLU };

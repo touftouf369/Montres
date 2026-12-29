@@ -72,7 +72,7 @@ async function lire(site) {
   if (!res) return;
   if (res.etat === 'verification') { majEtat(site, 'Vérification demandée : ouvrez l\'onglet ' + M.SITES[site].nom, 'verif'); return; }
   const catM = /catalog(\[\]|%5B%5D)=(97|22)(&|$)/.test(url);
-  const items = (res.items || []).filter(it => M.garder(it, 1000, r.q, catM)).map(it => ({ ...it, catM }));
+  const items = (res.items || []).filter(it => M.garder({ ...it, site }, 1000, r.q, catM)).map(it => ({ ...it, catM }));
   const sig = r.q + '|' + items.map(i => i.id + ':' + i.p).join(',');
   if (signature[site] === sig) return;
   signature[site] = sig;
@@ -97,6 +97,8 @@ async function lireFiche(site, v, url) {
   if (signature[site] === sig) return;
   signature[site] = sig;
   store.items[f.id] = { ...it, imgs: f.imgs.length ? f.imgs : it.imgs, desc: f.desc || it.desc || '', attrs: { ...(it.attrs || {}), ...f.attrs }, fiche: new Date().toISOString(), ...(f.p > 0 && f.p <= it.p ? { p: f.p } : {}) };
+  // La description révèle parfois une annonce étrangère que le titre ne trahissait pas.
+  if (M.etranger(store.items[f.id])) delete store.items[f.id];
   sauver();
   envoyer('store', store);
   majEtat(site, 'Fiche de l\'annonce lue', 'ok');
