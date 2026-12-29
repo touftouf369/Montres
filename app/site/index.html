@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Montres mécaniques à 200 €</title>
+<meta name="claude:search" content="Comparateur de montres mécaniques rondes à environ 200 €, en neuf et en occasion. On parcourt une grille de photos, on like ses montres pour affiner les suggestions, on ouvre des fiches avec galerie, historique du prix et designs similaires, et on garde une liste de suivi. Thème sombre, style catalogue de bijoutier.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1920,12 +1921,20 @@ function card(w,why){
 }
 function filtered(){
  const pf=profile();
- const ok=W.filter(w=>matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
+ // Une montre likée (un de ses coloris) quitte Découvrir et reste dans Ma liste ; une recherche la retrouve.
+ const lm=st.q.trim()?new Set():new Set(P.likes.map(id=>BY[id]&&BY[id].model).filter(Boolean));
+ const ok=W.filter(w=>!lm.has(w.model)&&matchQ(w)&&(st.strap==='tous'||w.strap==='cuir')&&(st.style==='tous'||w.style===st.style)&&cmpPrice(w)<=st.max&&!P.nope.includes(w.id)&&(!st.vis||w.vis));
  const has=hasTaste(),reco=st.sort==='reco';
  const vk=w=>has?-score(w,pf):cmpPrice(w);
  const best={};for(const w of ok){const b=best[w.model];if(!b||vk(w)<vk(b))best[w.model]=w}
  const mk=w=>reco?-(has?score(w,pf)+st.noise[w.model]*1.2-(st.seen.has(w.model)?4:0):st.noise[w.model]-(st.seen.has(w.model)?2:0)):cmpPrice(w);
- return Object.values(best).sort((a,b)=>mk(a)-mk(b));
+ const L=Object.values(best).sort((a,b)=>mk(a)-mk(b));
+ if(!reco)return L;
+ let best2=0;
+ // Varier le haut de la liste : une montre trop proche des 6 précédentes (même famille, ou même marque et même cadran) recule.
+ const fam=w=>w.brand+' '+w.mname.split(' ')[0],out=[],rest=L.slice();
+ while(rest.length){let k=0;for(let i=0;i<Math.min(rest.length,12);i++){const w=rest[i],near=out.slice(-6);const pen=near.filter(o=>fam(o)===fam(w)).length*1.6+near.filter(o=>o.brand===w.brand&&o.color===w.color).length*.8;if(i===0||mk(w)+pen<best2){best2=mk(w)+pen;k=i}if(i===0)best2=mk(w)+pen}out.push(rest.splice(k,1)[0])}
+ return out;
 }
 function whyFor(w){if(st.sort!=='reco')return '';if(!P.likes.length){if(!BASE)return '';const f=feats(w);const m=Object.keys(STYLE).filter(k=>{const [a,v]=k.split(':');return f[a]===v&&STYLE[k]>=.6}).map(k=>{const [a,v]=k.split(':');return LBL[a]+v});return m.length>=2?'votre style : '+m.slice(0,3).join(', '):''}const best=P.likes.map(l=>BY[l]).filter(l=>l&&l.model!==w.model).map(l=>({l,...sim(w,l)})).sort((a,b)=>b.s-a.s)[0];return best&&best.why.length?'comme '+best.l.mname.split(' ').slice(0,3).join(' ')+' : '+best.why.slice(0,2).join(', '):''}
 function emptyHTML(){
@@ -2012,7 +2021,7 @@ function ebayHTML(w){const q=sq(w);const M=LS&&LS.models&&LS.models[w.model];con
  <p class="hnote">Recherche « ${esc(q)} » · Vinted ${lu('vinted')} · Leboncoin ${lu('lbc')}.${etatTxt()}</p>
  ${it.length?`<div class="lrow">${it.map(lcard).join('')}</div>`:`<p class="hnote">${M?'Aucune annonce sous ce prix pour l\'instant.':'Lecture des annonces en cours…'}</p>`}
  <div class="row"><button class="btn" data-mkt="${esc(q)}">Actualiser les annonces</button><button class="btn" data-voir="vinted" data-mq="${esc(q)}">Ouvrir sur Vinted</button><button class="btn" data-voir="lbc" data-mq="${esc(q)}">Ouvrir sur Leboncoin</button></div></div>`}
-const DISC=['orient sun moon','citizen automatique','certina automatique','montre automatique phase de lune','corgeut automatique','lip automatique','montre automatique coeur ouvert','parsialor automatique','montre automatique cadran blanc','orient sun and moon','tissot automatique','hamilton automatique','bulova automatique','yema automatique','certina automatique','mido automatique','fossil automatique','swatch sistem51','raketa montre','poljot montre','slava automatique','pobeda montre','sturmanskie','zodiac automatique','dugena automatique','festina automatique','pierre lannier automatique','herbelin automatique','edox automatique','oris automatique','junghans automatique','sekonda automatique','montre mecanique vintage','montre automatique vintage'];
+const DISC=['orient sun moon','citizen automatique','certina automatique','montre automatique phase de lune','corgeut automatique','lip automatique','montre automatique coeur ouvert','parsialor automatique','montre automatique cadran blanc','orient sun and moon','tissot automatique','hamilton automatique','bulova automatique','yema automatique','certina automatique','mido automatique','fossil automatique','swatch sistem51','zodiac automatique','dugena automatique','festina automatique','pierre lannier automatique','herbelin automatique','edox automatique','oris automatique','junghans automatique','sekonda automatique','montre mecanique vintage','montre automatique vintage'];
 let discI=0;try{discI=+localStorage.getItem('mw-disc')||0}catch(e){}
 const discGarde=(x,q)=>{const t=bkey(x.t);const mots=bkey(q).split(' ');const m=mots[0];if(m!=='montre'&&!t.includes(m))return false;
  // Une marque du catalogue (Orient…) n'entre ici que pour un modèle cherché exprès (« orient sun moon ») : tous les mots doivent être dans le titre.
@@ -2054,7 +2063,13 @@ function integrer(){
  for(const r of P.req)for(const qq of [r.q+' automatique',r.q+' automatique cuir']){const rq=STORE.queries[bkey(qq)];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&pertinent(x,r.q.split(' ')[0])&&ok(x))out.push(ficheDe(x,r.q))}}
  const dl=[];for(const q of DISC.flatMap(q=>[q,q+' cuir'])){const rq=STORE.queries[bkey(q)];if(!rq)continue;for(const id of rq.ids){const x=STORE.items[id];if(x&&discGarde(x,q))dl.push([x,q])}}
  dl.sort((a,b)=>Date.parse(b[0].first)-Date.parse(a[0].first));
- let nd=0;for(const [x,q] of dl){if(nd>=150)break;if(ok(x)){out.push(ficheDe(x,q));nd++}}
+ // Montres soviétiques et russes : très nombreuses et peu chères sur Vinted, elles noyaient les découvertes.
+ // Elles n'y entrent que si vous en avez liké, gardé ou cherché une.
+ const SOV=/\b(raketa|poljot|slava|pobeda|sturmanskie|vostok|chaika|zim|luch|molnija|molnia|komandirskie|amphibia|urss|ussr|cccp|sovietique|russe|russian)\b|[а-яё]/i;
+ const sovOk=[...P.likes,...P.watch.map(w=>w.id)].some(id=>BY[id]&&SOV.test(bkey(BY[id].brand+' '+BY[id].mname)))||P.req.some(r=>SOV.test(bkey(r.q)));
+ // Au plus 8 annonces par marque, pour garder de la variété.
+ const parMarque={};
+ let nd=0;for(const [x,q] of dl){if(nd>=150)break;if(!sovOk&&SOV.test(bkey(x.t)+' '+String(x.t||'')))continue;const f=ficheDe(x,q),mq=bkey(f.brand).split(' ')[0]||'?';if((parMarque[mq]||0)>=8)continue;if(ok(x)){parMarque[mq]=(parMarque[mq]||0)+1;out.push(f);nd++}}
  EXT=out;for(const w of out){W.push(w);BY[w.id]=w;MOD[w.model]=[w];if(tAct&&!avant.has(w.id)&&!st.seen.has(w.model))st.noise[w.model]=2+Math.random()*.1;else if(st.noise[w.model]==null)st.noise[w.model]=Math.random()}
  if(window.montres&&window.montres.photos){const l=out.filter(w=>!(STORE.items[w.sid]&&STORE.items[w.sid].photo&&STORE.items[w.sid].photo.dial)&&!photoDem.has(w.sid)&&w.usedE[0]<=Math.max(st.max,200)).map(w=>{photoDem.add(w.sid);return {id:w.sid,img:STORE.items[w.sid]&&STORE.items[w.sid].img}}).filter(x=>x.img);if(l.length)window.montres.photos(l)}
  if(autoF&&Date.now()-autoF<6e5&&st.strap==='cuir'&&window.montres){const c=out.filter(w=>w.strap==='?'&&!w.fiche&&!ficheDem.has(w.id)&&w.usedE[0]<=st.max&&!P.nope.includes(w.id)).sort((a,b)=>Date.parse(b.first)-Date.parse(a.first));for(const w of c){if(ficheDem.size>=autoN)break;ficheDem.add(w.id);window.montres.fiche(w.url,true)}}
@@ -2161,7 +2176,7 @@ app.addEventListener('click',e=>{
  if(b&&b.dataset.sw){const c=b.closest('.card');c.querySelector('[data-main]').src=b.src;c.querySelectorAll('[data-sw]').forEach(x=>x.classList.toggle('on',x===b));return}
  if(b&&b.dataset.var){const v=BY[b.dataset.var];const c=b.closest('.card');if(c){const tmp=document.createElement('div');tmp.innerHTML=card(v,c.dataset.why);const n=tmp.firstElementChild;c.replaceWith(n);n.querySelector(`[data-var="${v.id}"]`)?.focus();return}const y=scrollY;history.replaceState(null,'','#m-'+v.id);route();scrollTo(0,y);return}
  if(b&&b.dataset.askbrand){const q=b.dataset.askbrand.trim();if(!P.req.some(r=>norm(r.q)===norm(q)))P.req.push({q,t:new Date().toISOString()});persist();toast('Demande enregistrée pour Claude');document.getElementById('grid').innerHTML=gridHTML();return}
- if(b&&b.dataset.like){const on=toggle(P.likes,b.dataset.like);if(on)P.nope=P.nope.filter(x=>x!==b.dataset.like);persist();toast(on?'Ajoutée à vos likes : les suggestions vont s\'adapter':'Like retiré');rerender(true);return}
+ if(b&&b.dataset.like){const on=toggle(P.likes,b.dataset.like);if(on)P.nope=P.nope.filter(x=>x!==b.dataset.like);persist();toast(on?'Ajoutée à vos likes, dans Ma liste : les suggestions vont s\'adapter':'Like retiré');rerender(true);return}
  if(b&&b.dataset.watch){const id=b.dataset.watch;const i=P.watch.findIndex(x=>x.id===id);if(i<0){const w=BY[id];P.watch.push({id,t:new Date().toISOString(),e:w.ext?w.usedE[0]:newNow(w)?+newNow(w).toFixed(2):null});toast('Ajoutée à ma liste')}else{P.watch.splice(i,1);toast('Retirée de ma liste')}persist();rerender(true);return}
  if(b&&b.dataset.nope){const on=toggle(P.nope,b.dataset.nope);if(on){P.likes=P.likes.filter(x=>x!==b.dataset.nope);st.reco=st.reco.filter(x=>x!==b.dataset.nope)}persist();toast(on?'Masquée : on vous en montrera moins comme ça':'Remise dans les suggestions');rerender(true);return}
  if(b&&b.hasAttribute('data-unnope')){P.nope=[];persist();rerender(true);return}

@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "electron": "45.6.1",
-  "sha256": "c4565fd5793ee1676b229f5a9a8500d9a89ab0194e0aea5dfa0f2b0523f0aece",
-  "notes": "Seules les annonces françaises sont gardées : les annonces Vinted venues d'autres pays (titre ou description en italien, espagnol, allemand, anglais…) sont écartées."
+  "sha256": "de7d3395442305ca9a34803759fdc0dd65137c07acfc6d3709783c9f5781b986",
+  "notes": "Les montres likées quittent Découvrir (elles restent dans Ma liste). Les montres russes et soviétiques ne sont plus proposées d'office, et chaque marque est limitée à 8 annonces pour varier les découvertes."
 }
