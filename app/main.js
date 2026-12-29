@@ -192,14 +192,14 @@ function fenetreVision() {
   return vpret;
 }
 ipcMain.on('vision:progres', (e, p) => {
-  if (p.status === 'progress' && /\.onnx$/.test(p.file)) majEtat('vision', `Téléchargement du modèle d'analyse des photos (une seule fois, 100 Mo) : ${Math.round(p.progress)} %`, 'charge');
+  if (p.status === 'progress' && /\.onnx$/.test(p.file)) majEtat('vision', `Téléchargement du modèle d'analyse des photos (une seule fois, 250 Mo en tout) : ${Math.round(p.progress)} %`, 'charge');
 });
 ipcMain.on('vision:resultat', (e, r) => { const f = r && vAttente.get(r.id); if (f) { vAttente.delete(r.id); f(r); } });
 function demanderPhotos(liste) {
   for (const x of liste || []) {
     if (!x || typeof x.id !== 'string' || !/^https:\/\//.test(x.img || '')) continue;
     const it = store.items[x.id];
-    if (!it || (it.photo && it.photo.dial) || vDem.has(x.id) || vFile.length >= 80) continue;
+    if (!it || (it.photo && it.photo.cad) || vDem.has(x.id) || vFile.length >= 80) continue;
     vDem.add(x.id); vFile.push({ id: x.id, img: x.img });
   }
   pomperPhotos();
@@ -218,7 +218,8 @@ async function pomperPhotos() {
     if (res.s && store.items[j.id]) {
       const choix = (g, seuil) => { const tri = Object.entries(res.s[g] || {}).sort((a, b) => b[1] - a[1]); if (tri.length < 2) return ['?', 0]; const m = tri[0][1] - tri[1][1]; return [m >= seuil ? tri[0][0] : '?', +m.toFixed(4)]; };
       const [v, m] = choix('strap', 0.004), [dial, dm] = choix('dial', 0.003), [comp, cm] = choix('comp', 0.004);
-      store.items[j.id].photo = { v, m, dial, dm, comp, cm };
+      const cad = res.cad || { c: '?', sc: 0 };
+      store.items[j.id].photo = { v, m, dial, dm, comp, cm, cad: cad.c, cs: cad.sc || 0 };
       sauver();
       clearTimeout(tEnvoi); tEnvoi = setTimeout(() => envoyer('store', store), 800);
       majEtat('vision', 'Photos analysées', 'ok');

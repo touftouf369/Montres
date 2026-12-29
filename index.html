@@ -1889,7 +1889,8 @@ const STYLE={'style:habillée':1,'strap:cuir':1,'color:blanc':.8,'color:crème':
 // Couleur du cadran : un cadran argenté compte comme blanc et comme gris.
 const CADRANS=[['tous','Tous cadrans'],['blanc','Blanc'],['crème','Crème'],['noir','Noir'],['bleu','Bleu'],['vert','Vert'],['gris','Gris'],['autres','Autres']];
 const CAD={blanc:['blanc','argent'],'crème':['crème'],noir:['noir'],bleu:['bleu'],vert:['vert'],gris:['gris','argent']};
-const cadOk=w=>st.dial==='tous'||(st.dial==='autres'?!Object.values(CAD).flat().includes(w.color)&&w.color!=='autre':(CAD[st.dial]||[]).includes(w.color));
+// Une annonce n'entre sous une couleur que si la photo du cadran la confirme.
+const cadOk=w=>{if(st.dial==='tous')return true;if(w.ext&&!w.colorSure)return false;return (st.dial==='autres'?!Object.values(CAD).flat().includes(w.color)&&w.color!=='autre':(CAD[st.dial]||[]).includes(w.color));}
 try{const d=localStorage.getItem('mw-dial');if(d&&CADRANS.some(c=>c[0]===d))st.dial=d}catch(e){}
 let BASE=true;try{BASE=localStorage.getItem('mw-base')!=='0'}catch(e){}
 const hasTaste=()=>P.likes.length>0||BASE;
@@ -2056,7 +2057,7 @@ function galerieJS(w){const s=document.getElementById('strip'),ctr=document.getE
  s.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1)}}}
 function detailExt(w,others){
  const liked=P.likes.includes(w.id),watched=P.watch.some(x=>x.id===w.id);const a=w.attrs||{};
- const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],[w.colorPhoto?'Cadran (d\'après la photo)':'Cadran (déduit)',w.color!=='autre'?w.color:''],['Remontage (déduit)',w.type],[w.compPhoto?'Complication (d\'après la photo)':'Complication (déduite)',w.comp!=='sans'?w.comp:''],[w.strapPhoto?'Bracelet (d\'après la photo)':'Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
+ const rows=[['Marque',w.brand],['Annonce',w.src],['État',w.etat||a.etat],['Taille',a.taille||(w.d?w.d+' mm':'')],['Matière',a.matiere],['Couleur',a.couleur],['Style (déduit)',w.style],[w.colorSure?'Cadran (vérifié sur la photo)':'Cadran (d\'après le texte, non vérifié)',w.color!=='autre'?w.color:''],['Remontage (déduit)',w.type],[w.compPhoto?'Complication (d\'après la photo)':'Complication (déduite)',w.comp!=='sans'?w.comp:''],[w.strapPhoto?'Bracelet (d\'après la photo)':'Bracelet (déduit)',w.strap!=='?'?w.strap:''],['Vue la première fois',w.first?new Date(w.first).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'']].filter(r=>r[1]);
  app.innerHTML=`<div class="band">${nav('')}<button class="back" data-home>← Retour</button>
  <div class="det">${galerie(w)}
  <div><span class="brand">${esc(w.brand)} · annonce ${esc(w.src)}</span><h1 style="font-size:clamp(26px,3.6vw,40px)">${esc(w.mname)}</h1>

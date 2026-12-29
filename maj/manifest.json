@@ -1,6 +1,6 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "electron": "45.6.1",
-  "sha256": "02d0164fa7c98bb926e039173ff124a5ca57d64979c2d570c781675d49d9c1ed",
-  "notes": "Nouveau filtre de couleur du cadran (blanc, crème, noir, bleu, vert, gris…), retenu d'une fois sur l'autre."
+  "sha256": "e357cd3feec2404818ffda5ad3d5c873161e306f7d629d042fa023949ba15510",
+  "notes": "Le filtre de couleur du cadran est vérifié sur la photo : l'appli repère le cadran dans l'image et en mesure la couleur. Une annonce n'apparaît sous une couleur que si la photo la confirme. Premier lancement : téléchargement d'un second modèle d'analyse (150 Mo, une seule fois)."
 }

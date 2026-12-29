@@ -99,11 +99,14 @@ module.exports = (app, get) => {
     await snap(cw, 'app-fiche-annonce-sim.png');
     for (let k = 0; k < 40; k++) { await new Promise(r => setTimeout(r, 5000)); const it = Object.values(get().store.items); if (it.filter(x => x.photo).length >= 12) break; }
     const its = Object.values(get().store.items).filter(x => x.photo);
-    log('photos analysées :', its.length, its.map(x => x.photo.v + '/' + x.photo.dial + '/' + x.photo.comp + ' ' + x.t.slice(0, 40)).join(' || ').slice(0, 2500));
+    log('photos analysées :', its.length, its.map(x => x.photo.v + '/cadran ' + x.photo.cad + ' (' + x.photo.cs + ')/' + x.photo.comp + ' ' + x.t.slice(0, 40)).join(' || ').slice(0, 2500));
     await cw.executeJavaScript("location.hash=''");await new Promise(r => setTimeout(r, 1200));await cw.executeJavaScript("document.querySelector('[data-strap=cuir]').click()");
     await new Promise(r => setTimeout(r, 1500));
     log('cuir après photos :', await cw.executeJavaScript("document.getElementById('disc').innerText+' || '+[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).map(c=>c.querySelector('h3').textContent).join(' | ')"));
     await cw.executeJavaScript("scrollTo(0,0)"); await new Promise(r => setTimeout(r, 1500)); await snap(cw, 'app-photos.png');
+    await cw.executeJavaScript("document.querySelector('[data-dial=blanc]').click()"); await new Promise(r => setTimeout(r, 1500));
+    log('filtre cadran blanc :', await cw.executeJavaScript("document.getElementById('disc').innerText+' || '+[...document.querySelectorAll('#grid .card')].filter(c=>c.dataset.open.startsWith('x-')).map(c=>c.querySelector('h3').textContent).join(' ; ')"));
+    await cw.executeJavaScript("document.querySelector('[data-dial=tous]').click()");
     get().montrer('vinted'); await new Promise(r => setTimeout(r, 800));
     const shot = await win.webContents.capturePage(); fs.writeFileSync(path.join(OUT, 'app-barre.png'), shot.toPNG());
     log('erreurs', errs);
