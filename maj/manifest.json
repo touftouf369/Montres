@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "electron": "45.6.1",
-  "sha256": "de7d3395442305ca9a34803759fdc0dd65137c07acfc6d3709783c9f5781b986",
-  "notes": "Les montres likées quittent Découvrir (elles restent dans Ma liste). Les montres russes et soviétiques ne sont plus proposées d'office, et chaque marque est limitée à 8 annonces pour varier les découvertes."
+  "sha256": "02d0164fa7c98bb926e039173ff124a5ca57d64979c2d570c781675d49d9c1ed",
+  "notes": "Nouveau filtre de couleur du cadran (blanc, crème, noir, bleu, vert, gris…), retenu d'une fois sur l'autre."
 }
