@@ -1954,7 +1954,19 @@ function emptyHTML(){
    return `<div class="empty pending">${k.length<3?'':'<span class="spin"></span>'}<p style="margin:0">${k.length<3?'Tapez au moins 3 lettres.':asked?`Recherche des montres mécaniques « ${esc(q)} » sur Vinted et Leboncoin en cours : les annonces apparaissent ici dans quelques secondes.${etatTxt()}`:`Recherche de « ${esc(q)} »…`}</p></div>`}
   const asked=P.req.some(r=>norm(r.q)===norm(q));return `<div class="empty"><p style="margin:0 0 10px">« ${esc(q)} » n'est pas encore dans le catalogue (marques présentes : ${BRANDS.map(esc).join(', ')}).</p>${asked?'<p style="margin:0"><b>Demande enregistrée.</b> Claude ajoutera ses modèles mécaniques ronds avec photos et prix ; vous les retrouverez ici.</p>':`<button class="btn red" data-askbrand="${esc(q)}">Ajouter « ${esc(q)} » au catalogue</button>`}</div>`}
  return '<p class="empty">Aucune montre ne correspond. Montez le budget, passez en occasion ou élargissez le style.</p>'}
-const gridHTML=()=>{const L=filtered();const n=document.getElementById('nres');if(n)n.textContent=resLabel(L);return L.length?L.map((w,i)=>card(w,i<12?whyFor(w):'')).join(''):emptyHTML()};
+// Peu de résultats : on dit combien de montres du catalogue chaque filtre retire, avec de quoi le lever.
+function pqHTML(){const L=filtered();if(L.length>=8||st.q.trim())return '';
+ const cat=W.filter(w=>!w.ext),mods=f=>new Set(cat.filter(f).map(w=>w.model)).size;
+ const lmS=new Set(P.likes.map(id=>BY[id]&&BY[id].model).filter(Boolean));
+ const base=w=>cmpPrice(w)<=st.max&&(st.style==='tous'||w.style===st.style)&&(!st.vis||w.vis);
+ const parts=[];
+ const a=mods(w=>base(w)&&cadOk(w)&&(st.strap==='tous'||w.strap==='cuir')&&lmS.has(w.model));if(a)parts.push(`${a} likée${a>1?'s':''} (dans Ma liste)`);
+ const b=mods(w=>base(w)&&cadOk(w)&&(st.strap==='tous'||w.strap==='cuir')&&!lmS.has(w.model)&&P.nope.includes(w.id));if(b)parts.push(`${b} écartée${b>1?'s':''} avec « Pas pour moi » <button class="btn" data-unnope>Les réafficher</button>`);
+ const c=mods(w=>base(w)&&(st.strap==='tous'||w.strap==='cuir')&&!cadOk(w));if(c&&st.dial!=='tous')parts.push(`${c} d'une autre couleur de cadran <button class="btn" data-dial="tous">Tous cadrans</button>`);
+ const d=mods(w=>base(w)&&cadOk(w)&&w.strap!=='cuir');if(d&&st.strap==='cuir')parts.push(`${d} sur un autre bracelet <button class="btn" data-strap="tous">Tous bracelets</button>`);
+ const e=mods(w=>cmpPrice(w)>st.max);if(e)parts.push(`${e} au-dessus du budget`);
+ return parts.length?`<p class="hnote" style="margin:0 0 14px">Montres du catalogue retirées par vos filtres : ${parts.join(' · ')}</p>`:''}
+const gridHTML=()=>{const L=filtered();const pq=document.getElementById('pq');if(pq)pq.innerHTML=pqHTML();const n=document.getElementById('nres');if(n)n.textContent=resLabel(L);return L.length?L.map((w,i)=>card(w,i<12?whyFor(w):'')).join(''):emptyHTML()};
 const resLabel=L=>`${L.length} modèle${L.length>1?'s':''}${st.q.trim()?' pour « '+st.q.trim()+' »':''}`;
 function recoHTML(){const pf=profile();return st.reco.map(id=>BY[id]).filter(Boolean).map(w=>{let why='';if(P.likes.length){const best=P.likes.map(l=>BY[l]).filter(Boolean).map(l=>({l,...sim(w,l)})).sort((a,b)=>b.s-a.s)[0];if(best&&best.why.length)why='comme '+best.l.mname.split(' ').slice(0,3).join(' ')+' : '+best.why.slice(0,2).join(', ')}return card(w,why)}).join('')}
 
@@ -1971,7 +1983,7 @@ function home(){
  <div class="seg" role="group" aria-label="État">${['occasion','neuf'].map(m=>`<button data-mode="${m}" aria-pressed="${st.mode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
  <label class="range" for="max">Budget <input id="max" type="range" min="80" max="400" step="10" value="${st.max}"><output>${st.max} €</output></label>
  <label class="range" for="sort">Tri <select id="sort"><option value="reco" ${st.sort==='reco'?'selected':''}>Pour vous</option><option value="prix" ${st.sort==='prix'?'selected':''}>Prix croissant</option></select></label></div>
- <div id="disc">${discHTML()}</div><div class="grid" id="grid">${gridHTML()}</div>
+ <div id="pq">${pqHTML()}</div><div id="disc">${discHTML()}</div><div class="grid" id="grid">${gridHTML()}</div>
  <p class="note">Occasion : estimation à partir des prix habituels sur Vinted, Leboncoin et eBay (environ 55 à 62 % du neuf selon la marque). Neuf : prix des boutiques officielles (États-Unis pour Orient, Timex et Seagull ; Meranom pour Vostok) convertis au taux BCE (1 € = ${FX.toFixed(4)} $). Photos : Orient, Timex, Seagull, Seiko, Meranom.</p></section>`;
 }
 
@@ -2197,6 +2209,7 @@ app.addEventListener('click',e=>{
  if(b&&b.hasAttribute('data-base')){BASE=false;try{localStorage.setItem('mw-base','0')}catch(e){}toast('Style de départ oublié : seuls vos likes comptent');return rerender(true)}
  if(b&&b.hasAttribute('data-reset')){Object.assign(st,{strap:'tous',style:'tous',mode:'occasion',max:Math.max(st.max,200),vis:false});return rerender(true)}
  if(b&&b.hasAttribute('data-vis')){st.vis=!st.vis;return rerender(true)}
+ if(b&&b.hasAttribute('data-unnope')){P.nope=P.nope.filter(id=>!(BY[id]&&!BY[id].ext));persist();toast('Montres du catalogue réaffichées');return rerender(true)}
  if(b&&b.dataset.dial){st.dial=b.dataset.dial;try{localStorage.setItem('mw-dial',st.dial)}catch(e){}return rerender(true)}
  if(b&&b.dataset.strap){st.strap=b.dataset.strap;return rerender(true)}
  if(b&&b.dataset.style){st.style=b.dataset.style;return rerender(true)}
