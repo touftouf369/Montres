@@ -1,6 +1,6 @@
 {
-  "version": "1.2.5",
+  "version": "1.2.6",
   "electron": "45.6.1",
-  "sha256": "99fc58ba70f135189ff31e44215307d4bf322c04343e19ec202e155a0b2150a9",
-  "notes": "Quand il reste peu de résultats, l'appli indique combien de montres du catalogue chaque filtre retire (likées, « Pas pour moi », autre couleur, autre bracelet, budget), avec un bouton pour les réafficher."
+  "sha256": "88c26ffec5ff822900950dec756a62de7f0d6be38d703ed7919f32f464aa015f",
+  "notes": "La ligne qui explique les filtres s'affiche aussi quand les montres du catalogue manquent parmi les résultats."
 }

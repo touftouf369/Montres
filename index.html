@@ -1955,7 +1955,7 @@ function emptyHTML(){
   const asked=P.req.some(r=>norm(r.q)===norm(q));return `<div class="empty"><p style="margin:0 0 10px">« ${esc(q)} » n'est pas encore dans le catalogue (marques présentes : ${BRANDS.map(esc).join(', ')}).</p>${asked?'<p style="margin:0"><b>Demande enregistrée.</b> Claude ajoutera ses modèles mécaniques ronds avec photos et prix ; vous les retrouverez ici.</p>':`<button class="btn red" data-askbrand="${esc(q)}">Ajouter « ${esc(q)} » au catalogue</button>`}</div>`}
  return '<p class="empty">Aucune montre ne correspond. Montez le budget, passez en occasion ou élargissez le style.</p>'}
 // Peu de résultats : on dit combien de montres du catalogue chaque filtre retire, avec de quoi le lever.
-function pqHTML(){const L=filtered();if(L.length>=8||st.q.trim())return '';
+function pqHTML(){const L=filtered();if(L.filter(w=>!w.ext).length>=4||st.q.trim())return '';
  const cat=W.filter(w=>!w.ext),mods=f=>new Set(cat.filter(f).map(w=>w.model)).size;
  const lmS=new Set(P.likes.map(id=>BY[id]&&BY[id].model).filter(Boolean));
  const base=w=>cmpPrice(w)<=st.max&&(st.style==='tous'||w.style===st.style)&&(!st.vis||w.vis);
