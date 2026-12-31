@@ -1,6 +1,6 @@
 {
-  "version": "1.2.6",
+  "version": "1.2.7",
   "electron": "45.6.1",
-  "sha256": "88c26ffec5ff822900950dec756a62de7f0d6be38d703ed7919f32f464aa015f",
-  "notes": "La ligne qui explique les filtres s'affiche aussi quand les montres du catalogue manquent parmi les résultats."
+  "sha256": "60c3f5f0b6513aee19fe8f50f24b215943717e6c9aabc5555b8fb5fdb303e5b0",
+  "notes": "Une annonce dont le texte annonce une couleur de cadran (« cadran champagne ») et dont la photo en montre une autre n'apparaît plus sous un filtre de couleur."
 }

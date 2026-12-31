@@ -2070,7 +2070,9 @@ function ficheDe(x,q){
  const prèsCadran=s=>{for(const [c,r] of COUL){const re=new RegExp('(cadran|dial|fond)\\W+(\\w+\\W+){0,2}('+r.source.replace(/\\b/g,'')+')|('+r.source.replace(/\\b/g,'')+')\\w*\\W+(\\w+\\W+){0,1}(dial|cadran)');if(re.test(s))return c}return null};
  let color=prèsCadran(tt)||prèsCadran(td)||'autre';if(color==='argent')color='gris';
  const P0=x.photo||{};let colorSure=false;
- if(P0.cad&&P0.cad!=='?'&&(P0.cs||0)>=0.25){if(P0.cad!==color)colorPhoto=true;color=P0.cad;colorSure=true}
+ // Texte et photo doivent s'accorder : « cadran champagne » vu blanc sur la photo reste non vérifié.
+ const proches={blanc:['gris','crème'],gris:['blanc'],'crème':['blanc']};
+ if(P0.cad&&P0.cad!=='?'&&(P0.cs||0)>=0.25){if(color==='autre'){color=P0.cad;colorPhoto=true;colorSure=true}else if(color===P0.cad){colorSure=true}else if((proches[color]||[]).includes(P0.cad)){colorSure=false}}
  const imgs=(x.imgs&&x.imgs.length?x.imgs:[x.img]).filter(Boolean);
  const id='x-'+x.id;
  return {id,model:id,ext:true,strapPhoto,colorPhoto,colorSure,compPhoto,photoV:ph||'',brand,name,mname:name.slice(0,80),cname:'',ref:'',hex:'#888',style,color,case:/\bdore|gold|plaqu/.test(tt)?'doré':'acier',num:/romain|roman/.test(td)?'romains':/arab/.test(td)?'arabes':'index',comp,d,dTxt,type,strap,mvt:'',wr:'',glass:'',vis:'',
